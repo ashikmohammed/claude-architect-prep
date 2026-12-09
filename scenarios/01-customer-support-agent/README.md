@@ -1,60 +1,65 @@
 # Scenario 1: Customer support resolution agent
 
-**Main domains:** D1 Agentic architecture, D2 Tool design & MCP, D5 Context & reliability
+**Main domains:** D1 Agentic architecture & orchestration, D2 Tool design & MCP integration, D5 Context management & reliability
 
-A support agent built on the Claude Agent SDK, with four tools (`get_customer`,
-`lookup_order`, `process_refund`, `escalate_to_human`) and three hooks. The lab follows
-three cases along a route map and highlights the code for each step.
+A support agent on the Claude Agent SDK with four tools and three hooks. Send a request down the line and see which exam domain each design decision tests.
 
-![Demo, blocked step](assets/demo-step-blocked.png)
+Open the lab at `index.html#s1` in the app.
+
+![Customer support resolution agent](assets/demo.png)
 
 ## Cases
 
-| Case | Path | What it teaches |
+| Case | Stations | Steps |
 |---|---|---|
-| Refund, $89 | message → loop → gate (blocked) → verify → lookup → gate (allowed) → refund (timeout, retry) → resolve | Hooks enforce order; descriptions steer tool choice; structured errors; case facts |
-| Refund, $1,240 | message → verify → lookup → gate (blocked: over limit) → escalate → resolve | Limits in code; structured handoff |
-| Asks for a person | message → loop → escalate → resolve | An explicit request is enough; sentiment alone isn't |
+| Refund, $89 | Customer message → Agentic loop → Policy gate (blocked) → Verify identity → Look up order → Policy gate → Issue refund → Resolve & reply | 8 |
+| Refund, $1,240 | Customer message → Verify identity → Look up order → Policy gate (blocked) → Escalate to human → Resolve & reply | 6 |
+| Asks for a person | Customer message → Agentic loop → Escalate to human → Resolve & reply | 4 |
 
 ## Concepts and where they live in the code
 
-| Concept | Domain | Code |
-|---|---|---|
-| Agentic loop exits on `stop_reason`, not on reply text | D1 | `loop.py`, `run()` |
-| PreToolUse hook denies a call (`permissionDecision: "deny"`) | D1 | `agent_sdk.py`, `refund_gate`, `deny` |
-| PostToolUse hook trims and normalises output (`updatedToolOutput`) | D1, D5 | `agent_sdk.py`, `trim_order` |
-| Tool descriptions say when, and when not, to use a tool | D2 | `agent_sdk.py`, `@tool(...)` blocks |
-| Structured errors: `errorCategory`, `isRetryable`, `is_error` | D2 | `agent_sdk.py`, `process_refund`, `error` |
-| Small, scoped tool set (`allowed_tools`) | D2 | `agent_sdk.py`, `options` |
-| Escalation triggers and structured handoff | D1, D5 | `agent_sdk.py`, `escalate_to_human` |
-| Case-facts block sent every turn | D5 | `agent_sdk.py`, `case_facts`, `inject_case_facts` |
+| Domain | Concept | Code | First seen |
+|---|---|---|---|
+| D1 | Agentic loop | `loop.py` | Refund, $89, step 2 |
+| D1 | Programmatic enforcement with hooks | `agent_sdk.py` | Refund, $89, step 3 |
+| D1 | PostToolUse hooks | `agent_sdk.py` | Refund, $89, step 5 |
+| D1 | Prerequisite gates | `agent_sdk.py` | Refund, $89, step 6 |
+| D1 | Loop termination | `agent_sdk.py` | Refund, $89, step 8 |
+| D1 | Workflow design | `agent_sdk.py` | Refund, $1,240, step 1 |
+| D1 | Structured handoff | `agent_sdk.py` | Refund, $1,240, step 5 |
+| D2 | Scoping tools per agent | `agent_sdk.py` | Refund, $89, step 1 |
+| D2 | Tool descriptions | `agent_sdk.py` | Refund, $89, step 4 |
+| D2 | Structured error responses | `agent_sdk.py` | Refund, $89, step 7 |
+| D5 | Trimming tool output | `agent_sdk.py` | Refund, $89, step 5 |
+| D5 | Case-facts block | `agent_sdk.py` | Refund, $89, step 8 |
+| D5 | Handling ambiguity | `agent_sdk.py` | Refund, $1,240, step 3 |
+| D5 | Escalation triggers | `agent_sdk.py` | Refund, $1,240, step 4 |
+| D5 | Preserving context | `agent_sdk.py` | Refund, $1,240, step 5 |
+| D5 | Escalation patterns | `loop.py` | Refund, $1,240, step 6 |
 
-For the exact line numbers of every demo step, see [`code/STEP_MAP.md`](code/STEP_MAP.md).
-
-![Code panel](assets/code-panel-refund-gate.png)
+Exact line numbers for every step: [`code/STEP_MAP.md`](code/STEP_MAP.md).
 
 ## Exam traps
 
-| Decision | Tempting answer | Architect's answer |
-|---|---|---|
-| Make "verify before refund" reliable | Stronger prompt wording | PreToolUse hook that blocks until verified |
-| Agent picks the wrong tool | Add a router or more tools | Rewrite descriptions: input, output, when not to use |
-| When to escalate | Negative sentiment, low self-rated confidence | Explicit request, policy gap or limit, no progress |
-| A tool fails | Empty success, generic error string | `is_error` + category + retryable flag + message |
-| Long chats lose amounts and IDs | Bigger window, summarise more | Persistent case-facts block |
-| End the loop | Parse text for "done"; iteration cap | `stop_reason` "end_turn"; cap only as safety net |
-| Mixed backend formats | Ask Claude to convert | PostToolUse hook normalises |
+| Decision | Tempting answer | Architect's answer | Domain |
+|---|---|---|---|
+| Make "verify before refund" reliable | Stronger, louder prompt wording | PreToolUse hook that blocks until verified | D1 |
+| Agent picks the wrong tool | Add a router, or more tools | Rewrite descriptions: input, output, when not to use | D2 |
+| Decide when to escalate | Negative sentiment, or low self-rated confidence | Explicit request, policy gap or limit, no progress possible | D5 |
+| A tool call fails | Empty success, or a generic error string | isError + errorCategory + isRetryable + message | D2 |
+| Long chats lose amounts and IDs | Bigger context window, or summarise more | Persistent case-facts block sent every turn | D5 |
+| End the agentic loop | Parse reply text for "done"; iteration cap | stop_reason "end_turn"; cap only as a safety net | D1 |
+| Backends return mixed formats | Ask Claude in the prompt to convert them | PostToolUse hook normalises before Claude sees it | D1 |
+
+Practice questions with code for each answer: [`QUIZ.md`](QUIZ.md).
 
 ## Files
 
-| File | What it is |
-|---|---|
-| `code/agent_sdk.py` | The agent: tools, hooks, options (Claude Agent SDK, Python). Backends (`crm`, `orders`, `payments`, `helpdesk`, `text_of`) are stubs. |
-| `code/loop.py` | The Messages API loop that the Agent SDK runs for you, shown for understanding |
-| `code/quiz_answers.py` | Each practice question as tempting code vs architect code |
-| `code/STEP_MAP.md` | Demo step → file and line numbers |
-| `assets/*.png` | Screenshots of the lab |
+| File | Language | Lines |
+|---|---|---|
+| [`code/agent_sdk.py`](code/agent_sdk.py) | python | 115 |
+| [`code/loop.py`](code/loop.py) | python | 22 |
+| `scenario.js` | the lab's data: map, cases, tagged code, traps, quiz | |
+| `assets/` | 4 screenshots of the lab | |
 
-The code is a teaching implementation, not a production service. The hook and tool return
-formats follow the Claude Agent SDK hooks documentation (code.claude.com/docs/en/agent-sdk/hooks).
-Check them against the SDK version you install.
+The code is a teaching implementation: backends are stubs and it has not been run against live services. Check SDK and CLI details against the version you install.

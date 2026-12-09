@@ -1,11 +1,13 @@
 # CCA Scenario Lab
 
 Visual study app for the **Claude Certified Architect – Foundations** exam. Each of the
-exam's six scenarios gets an interactive lab that links every design decision to its exam
+exam's six scenarios has an interactive lab that links every design decision to its exam
 domain and to the lines of code that implement it.
 
 Domain names and weights below follow public summaries of the exam guide. Confirm them
 against Anthropic's official exam guide.
+
+![Scenario 3 lab](scenarios/03-multi-agent-research/assets/demo.png)
 
 ## The exam at a glance
 
@@ -19,45 +21,49 @@ against Anthropic's official exam guide.
 
 Each sitting draws 4 of the 6 scenarios at random, so prepare all six.
 
-## Plan
+## The six labs
 
-| # | Scenario | Main domains | Lab picture | Status |
+| # | Scenario | Main domains | Cases | Code shown |
 |---|---|---|---|---|
-| 1 | Customer support resolution agent | D1, D2, D5 | Transit route map: request -> tools -> hooks -> escalation branch | **Built** |
-| 2 | Code generation with Claude Code | D3, D5 | Layered CLAUDE.md stack, plan mode vs direct edit | Next |
-| 3 | Multi-agent research system | D1, D2, D5 | Coordinator hub sending out subagents and merging findings | Planned |
-| 4 | Developer productivity with Claude | D1, D2, D3 | Workbench of built-in tools, MCP servers and skills | Planned |
-| 5 | Claude Code for continuous integration | D3, D4 | CI pipeline with headless runs and structured review output | Planned |
-| 6 | Structured data extraction | D4, D5 | Document -> schema, with a validate-and-retry loop | Planned |
+| 1 | [Customer support resolution agent](scenarios/01-customer-support-agent/) | D1, D2, D5 | $89 refund · $1,240 refund · asks for a person | Agent SDK tools and hooks, the agentic loop |
+| 2 | [Code generation with Claude Code](scenarios/02-code-generation-claude-code/) | D3, D5 | Multi-file migration · one-line fix · new teammate | CLAUDE.md, rules, settings hooks, a forked skill |
+| 3 | [Multi-agent research system](scenarios/03-multi-agent-research/) | D1, D2, D5 | Market report · search times out · narrow decomposition | Coordinator and subagents, structured findings |
+| 4 | [Developer productivity with Claude](scenarios/04-developer-productivity/) | D1, D2, D3 | Retry logic question · ticket fix · release notes | Built-in tools, MCP server, .mcp.json, skill |
+| 5 | [Claude Code for continuous integration](scenarios/05-claude-code-ci/) | D3, D4 | Small PR · noisy reviews · 40-file PR | GitHub Actions, review prompt, JSON schema |
+| 6 | [Structured data extraction](scenarios/06-structured-data-extraction/) | D4, D5 | Clean invoice · totals don't add up · 50,000 overnight | Pydantic schema, validate-retry, batches |
 
 Every lab has the same five parts:
 
-1. **Animated diagram** you step through, case by case
+1. **Route map** you step through, case by case; blocked calls turn coral
 2. **Step card**: what happens, the trace, the exam domain, the exam trap
 3. **Code panel**: the implementation, with the lines for the current step highlighted
 4. **Tempting vs architect table**, each row linked to the code
-5. **Practice questions**, each answer shown as tempting code vs architect code
+5. **Six practice questions**, each answer shown as tempting code vs architect code
 
 ## Folder layout
 
 ```
 cca-prep/
-├── index.html                  the app (published as an artifact)
-├── tools/extract_code.js       pulls the code out of the app into scenarios/*/code
+├── index.html                  the app: one engine for all six labs (#s1 … #s6)
+├── tools/
+│   ├── check_scenarios.js      checks every lab's data (stations, highlights, links)
+│   └── extract_code.js         writes code/, STEP_MAP.md, QUIZ.md, README.md per lab
 └── scenarios/
-    ├── 01-customer-support-agent/
-    │   ├── README.md           concepts, cases, traps, file guide
-    │   ├── code/               agent_sdk.py, loop.py, quiz_answers.py, STEP_MAP.md
-    │   └── assets/             screenshots of the lab
-    ├── 02-code-generation-claude-code/   README.md brief, code/, assets/
-    ├── 03-multi-agent-research/
-    ├── 04-developer-productivity/
-    ├── 05-claude-code-ci/
-    └── 06-structured-data-extraction/
+    └── 0N-<name>/
+        ├── scenario.js         the lab's data: map, cases, tagged code, traps, quiz
+        ├── README.md           cases, concepts → code, traps, files (generated)
+        ├── QUIZ.md             questions with tempting vs architect code (generated)
+        ├── code/               the implementation as real files + STEP_MAP.md (generated)
+        └── assets/             screenshots: demo, code panel, traps, quiz
 ```
 
 ## Working on it
 
-- The app is the single source of truth for the code. After you change code in `index.html`,
-  run `node tools/extract_code.js` to regenerate the scenario's `code/` files.
-- Open `index.html` in a browser to use the lab offline.
+- Each lab's `scenario.js` is the single source of truth. After editing one, run:
+  ```bash
+  node tools/check_scenarios.js   # every step must land on a station and highlight code
+  node tools/extract_code.js      # regenerate code/, STEP_MAP.md, QUIZ.md, README.md
+  ```
+- Open `index.html` in a browser to use the labs offline; add `#s3` to open Scenario 3.
+- The code is a teaching implementation. Backends are stubs and nothing has been run
+  against live services; check SDK and CLI details against the versions you install.

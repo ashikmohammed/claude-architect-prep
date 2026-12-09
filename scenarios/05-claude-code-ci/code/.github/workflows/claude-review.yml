@@ -1,0 +1,26 @@
+name: claude-review
+on:
+  pull_request:
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Review the diff
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          git diff origin/${{ github.base_ref }}...HEAD > pr.diff
+          claude -p "$(cat .github/review-prompt.md)" \
+            --output-format json \
+            --json-schema "$(cat .github/review-schema.json)" \
+            --allowedTools "Read" "Grep" "Glob" "Bash(git diff *)" \
+            --max-turns 20 \
+            > review.json
+      - name: Post findings and gate the merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python .github/post_findings.py review.json

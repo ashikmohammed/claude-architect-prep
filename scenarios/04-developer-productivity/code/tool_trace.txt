@@ -1,0 +1,16 @@
+# How Claude uses built-in tools (a trace, not a script)
+# A. "Where is the retry logic for card charges?"
+Glob   pattern="**/*retry*"
+       -> src/payments/retry.ts, src/http/retry_policy.ts
+Grep   pattern="withRetry\(" path="src" output_mode="files_with_matches"
+       -> 6 files
+Read   src/payments/charge.ts         # the entry point
+Read   src/http/retry_policy.ts       # follow the import, not every file
+
+# B. Fix PAY-142
+mcp__tickets__get_ticket  ticket_id="PAY-142"
+Edit   file="src/payments/retry.ts" old_string="maxAttempts: 3"
+       -> error: old_string matches 4 places
+Edit   old_string="const threeDsPolicy = {\n  maxAttempts: 3"   # add context
+       -> ok
+# If no unique string exists: Read the file, then Write the corrected file

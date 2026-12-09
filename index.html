@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCA Scenario Lab</title>
+<meta name="claude:search" content="An interactive study app for the Claude Certified Architect Foundations exam, starting with the customer support resolution agent scenario. You step a customer request along a transit-style route map of the agent, see each design decision linked to its exam domain, watch the matching lines of a Python Claude Agent SDK implementation light up, compare tempting wrong answers with the architect's answer, and take a short practice quiz. Deep green route map with stations, white study sections below.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool: calm, exact, a little bold
+   IDEA a transit line map: a customer request rides the agent's line, stations are design decisions
+   PICTURE large route map with a travelling token; blocked calls turn coral; escalation is a branch line
+   COLOUR deep green ground for the map band, lime-white line, coral for blocks and errors, white study bands; five domain colours
+   TYPE Inter Tight 700 headings + Inter text, system mono for code
+   LAYOUT laptop: title row with scenario switcher, map left 60% and step card right; phone: title, vertical map, controls, card */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e6eeea);--mute:light-dark(#50615b,#9db0a9);--line:light-dark(#dbe2de,#25322e);--panel:light-dark(#f2f5f1,#15201c);--card:light-dark(#ffffff,#111a17);--top:light-dark(#00463c,#062a24);--lime:#e6f5c8;--rail:#c7ec7f;--coral:#ff6f59;--ok:light-dark(#0b7a50,#5fd39b);--bad:light-dark(#c4361f,#ff8a76);
+--d1:light-dark(#0f8f62,#47cf96);--d2:light-dark(#2a62d6,#7aa6ff);--d3:light-dark(#b97500,#f2b84b);--d4:light-dark(#b8357f,#f08cc4);--d5:light-dark(#6a4be0,#ab98ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:8px}
+h3{font-size:21px}
+p{margin:0 0 12px}
+code,pre{font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+pre{overflow-x:auto;margin:0;padding:12px 14px;border-radius:8px;background:light-dark(#0f201c,#0a110f);color:#dfeee5;white-space:pre}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--top);color:var(--lime)}
+.top .sub{color:#cfe3d7;max-width:58ch;margin-top:10px}
+.head{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:600 14px Inter,sans-serif;border-radius:999px;padding:9px 14px;min-height:40px;border:1px solid rgba(230,245,200,.35);background:transparent;color:#cfe3d7;cursor:pointer}
+.pill[aria-current]{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.pill:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.left{display:flex;flex-direction:column;gap:12px}
+.fig{position:relative;flex:1;min-height:380px;border-radius:14px;background:rgba(0,0,0,.16)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:600 13.5px Inter,sans-serif;fill:var(--lime);paint-order:stroke;stroke:var(--top);stroke-width:4px}
+.st{fill:var(--top);stroke:var(--lime);stroke-width:3;transition:fill .3s,r .3s}
+.st.vis{fill:var(--lime)}
+.st.cur{fill:var(--lime);r:12}
+.st.blk{fill:var(--coral);stroke:var(--coral)}
+#tok{transition:transform .6s cubic-bezier(.5,0,.2,1)}
+@media(prefers-reduced-motion:reduce){#tok{transition:none}}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cases{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 300px}
+.btn{font:600 14.5px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(230,245,200,.4);background:transparent;color:var(--lime);cursor:pointer}
+.btn:hover{background:rgba(230,245,200,.1)}
+.btn[aria-pressed=true]{background:var(--lime);color:#00463c}
+.btn:disabled{opacity:.4;cursor:default}
+.nav{display:flex;gap:6px;align-items:center}
+.dots{display:flex;gap:5px;flex-wrap:wrap;padding-inline:4px}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(230,245,200,.3);border:0;padding:0;cursor:pointer}
+.dot.on{background:var(--lime)}.dot.x{background:var(--coral)}
+.card{background:var(--card);color:var(--ink);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.meta{font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.blocked{color:var(--bad);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;padding:5px 10px;border-radius:999px;background:var(--panel)}
+.chip i{width:9px;height:9px;border-radius:50%;flex:none}
+.trap{border-left:4px solid var(--coral);background:light-dark(#fff1ee,#2a1714);padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px}
+.trap b{color:var(--bad)}
+.note{font-size:13.5px;color:#b5cdbf;margin:16px 0 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,4vw,56px);align-items:start}
+.lead{color:var(--mute);max-width:62ch}
+.bar{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.2em;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.bar .t{font-weight:600;font-size:15px}.bar .t small{display:block;font-weight:400;color:var(--mute);font-size:13.5px}
+.track{height:18px;background:var(--panel);border-radius:4px;overflow:hidden}
+.fill{height:100%;border-radius:4px}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.alt{background:var(--panel)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13.5px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ink)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.bad{color:var(--bad)}td.good{color:var(--ok);font-weight:600}
+.dm{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
+.dm i{width:9px;height:9px;border-radius:50%}
+.quiz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:18px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.q p.s{font-weight:600}
+.opt{display:block;width:100%;text-align:left;font:15px/1.4 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin-top:6px;cursor:pointer;min-height:44px}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.why{margin-top:10px;font-size:15px;color:var(--mute)}
+.score{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.score b{font:700 28px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.sbtn{font:600 14.5px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.mx td,.mx th{text-align:center}.mx td:first-child,.mx th:first-child{text-align:left}
+.mx .on{display:inline-block;width:14px;height:14px;border-radius:50%}
+.st-b{font-size:13.5px;font-weight:600;white-space:nowrap;padding:3px 9px;border-radius:999px}
+.st-b.done{background:var(--top);color:var(--lime)}.st-b.next{background:var(--panel);color:var(--mute)}
+.idea{font-size:14px;color:var(--mute);display:block}
+.impl{margin-top:22px;background:#0b1e19;color:#dfeee5;border-radius:14px;overflow:hidden;scroll-margin-top:16px}
+.ihead{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;padding:14px 18px 10px}
+.ihead h3{color:var(--lime)}
+.ftabs{display:flex;gap:6px;flex-wrap:wrap}
+.ftab{font:600 14px ui-monospace,Menlo,monospace;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid rgba(230,245,200,.3);background:transparent;color:#cfe3d7;cursor:pointer}
+.ftab[aria-pressed=true]{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.ftab .n{display:inline-block;min-width:1.6em;margin-left:6px;border-radius:999px;background:var(--rail);color:#00463c;font-size:12.5px;text-align:center}
+.inote{padding:0 18px 10px;color:#cfe3d7;font-size:15px;margin:0;border-bottom:1px solid rgba(230,245,200,.14)}
+.inote b{color:var(--lime)}
+.code{max-height:430px;overflow:auto;padding:10px 0 14px;font:13.5px/1.62 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;position:relative}
+.lines{display:inline-block;min-width:100%}
+.cl{display:flex;white-space:pre;padding-right:18px;border-left:4px solid transparent;transition:background .3s,opacity .3s}
+.cl .ln{flex:none;width:3.4em;text-align:right;padding-right:14px;color:#64806f;user-select:none}
+.code.focus .cl{opacity:.5}
+.code.focus .cl.hl{opacity:1;background:rgba(199,236,127,.15);border-left-color:var(--rail)}
+.code.focus.bk .cl.hl{background:rgba(255,111,89,.17);border-left-color:var(--coral)}
+.tk{color:#8cc8ff}.ts{color:#ffd88f}.tc{color:#86a497;font-style:italic}
+.jump{font:600 14px Inter,sans-serif;background:none;border:0;padding:0;color:var(--d1);cursor:pointer;text-align:left;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+.qc{margin-top:12px;display:grid;gap:10px}
+.qc .lab{font-size:13.5px;font-weight:600;margin-bottom:4px}
+.qc .lab.bad{color:var(--bad)}.qc .lab.good{color:var(--ok)}
+.qc pre{font-size:13px;border-left:4px solid var(--ok)}.qc pre.bad{border-left-color:var(--coral)}
+.show{font:600 14px Inter,sans-serif;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+@media(max-width:900px){.stage,.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 5px}.bar{grid-template-columns:minmax(0,1fr) 3em}.bar .track{grid-column:1/-1;grid-row:2}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:500;font-size:13px}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>Customer support resolution agent</h1>
+    <p class="sub">Scenario 1 of 6 for the Claude Certified Architect Foundations exam. Send a request down the agent's line and see which exam domain each design decision tests.</p>
+   </div>
+   <nav class="pills" id="pills" aria-label="Scenarios"></nav>
+  </div>
+  <div class="stage">
+   <div class="left">
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Route map of the support agent"></svg></div>
+    <div class="ctl">
+     <div class="cases" id="cases" role="group" aria-label="Case"></div>
+     <div class="nav">
+      <button class="btn" id="prev" aria-label="Previous step">&larr;</button>
+      <button class="btn" id="play">Play</button>
+      <button class="btn" id="next" aria-label="Next step">&rarr;</button>
+     </div>
+    </div>
+    <div class="dots" id="dots"></div>
+   </div>
+   <article class="card" id="card" aria-live="polite"></article>
+  </div>
+  <div class="impl" id="impl">
+   <div class="ihead"><h3>The code behind this step</h3><div class="ftabs" id="ftabs" role="group" aria-label="File"></div></div>
+   <p class="inote" id="inote"></p>
+   <div class="code focus" id="code" tabindex="0" aria-label="Implementation source"></div>
+  </div>
+  <p class="note">Cases are invented for study. Domain names and weights follow public summaries of the exam guide; confirm them against Anthropic's official guide.</p>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap grid2">
+  <div>
+   <h2>Agentic architecture carries most of this scenario</h2>
+   <p class="lead">Each bar counts how many steps across the three cases touch a domain. The figure on the right is that domain's share of the whole exam.</p>
+  </div>
+  <div id="bars"></div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <h2>Where the wrong answers come from</h2>
+  <p class="lead">Scenario questions usually offer one plausible fix that works most of the time and one that works every time. The exam rewards the second.</p>
+  <div class="scroll"><table class="stack" id="traps"><thead><tr><th>Decision</th><th>Tempting answer</th><th>Architect's answer</th><th>Domain</th><th>Code</th></tr></thead><tbody></tbody></table></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap">
+  <div class="head" style="margin-bottom:0">
+   <div><h2>Practice questions</h2><p class="lead">Written in the exam's scenario style. Pick an answer to see why it is right or wrong, with the code for both the tempting answer and the right one.</p></div>
+   <div class="score"><b id="sc">0 / 0</b><span id="sct" class="lead">answered</span><button class="sbtn" id="reset">Reset</button></div>
+  </div>
+  <div class="quiz" id="quiz"></div>
+ </div>
+</section>
+
+<section class="band alt" id="roadmap">
+ <div class="wrap">
+  <h2>Six scenarios, five domains</h2>
+  <p class="lead">The exam draws four of these six scenarios at random, so each one gets its own lab. Dots mark the domains a scenario mainly tests.</p>
+  <div class="scroll"><table class="mx" id="mx"></table></div>
+ </div>
+</section>
+
+<script>
+{
+const D={
+ D1:{n:'Agentic architecture & orchestration',w:27},
+ D2:{n:'Tool design & MCP integration',w:18},
+ D3:{n:'Claude Code configuration & workflows',w:20},
+ D4:{n:'Prompt engineering & structured output',w:20},
+ D5:{n:'Context management & reliability',w:15}};
+const col=k=>'var(--'+k.toLowerCase()+')';
+const ST={msg:{l:['Customer','message'],x:.06,y:.5},loop:{l:['Agentic','loop'],x:.2,y:.5},verify:{l:['Verify','identity'],x:.34,y:.5},lookup:{l:['Look up','order'],x:.48,y:.5},gate:{l:['Policy','gate'],x:.62,y:.5},refund:{l:['Issue','refund'],x:.77,y:.5},resolve:{l:['Resolve','& reply'],x:.93,y:.5},esc:{l:['Escalate','to human'],x:.775,y:.84}};
+const MAIN=['msg','loop','verify','lookup','gate','refund','resolve'];
+const CASES=[
+{n:'Refund, $89',steps:[
+ {s:'msg',t:'A request arrives at an agent with a small, sharp toolset',b:'The agent runs on the Claude Agent SDK with four tools, each with one job. Fewer, well-described tools mean fewer wrong picks; with too many tools per agent, selection gets less reliable.',c:'User: "My blender arrived cracked. Order A-4471.\n       I\'d like a refund."\n\ntools = [get_customer, lookup_order,\n         process_refund, escalate_to_human]',d:[['D2','Scoping tools per agent']]},
+ {s:'loop',t:'The loop runs on stop_reason, not on reply text',b:'Each turn, check stop_reason. "tool_use" means run the tool, append its tool_result to the messages and call Claude again. "end_turn" means stop and reply.',c:'while True:\n    resp = client.messages.create(\n        model=MODEL, tools=tools, messages=msgs)\n    if resp.stop_reason != "tool_use":\n        break\n    msgs += [assistant(resp), tool_results(resp)]',d:[['D1','Agentic loop']],x:'Stopping when the reply says "done", or using an iteration cap as the main exit. A cap is only a safety net.'},
+ {s:'gate',blk:1,t:'Claude jumps ahead and the hook says no',b:'Claude calls process_refund before verifying the customer. A PreToolUse hook checks the prerequisite in code and blocks the call with a reason Claude can act on. The prompt asks for verification too, but for money only code is a guarantee.',c:'> process_refund(order_id="A-4471", amount=89.00)\n\nPreToolUse hook: BLOCKED\n  "customer not verified: call get_customer first"',d:[['D1','Programmatic enforcement with hooks']],x:'Fixing this with stronger prompt wording ("ALWAYS verify first!"). Prompts lower the error rate; they don\'t remove it.'},
+ {s:'verify',t:'The right tool, because its description says when to use it',b:'get_customer\'s description states its input, what it returns, and when to use it instead of lookup_order. Clear descriptions are the first fix for wrong tool choice.',c:'get_customer:\n  "Find and verify a customer by email or phone.\n   Returns customer_id and verified flag.\n   Call BEFORE any order or refund action.\n   Not for order numbers: use lookup_order."\n\n< { "customer_id": "C-2210", "verified": true }',d:[['D2','Tool descriptions']],x:'Adding a routing classifier or merging tools before improving the descriptions.'},
+ {s:'lookup',t:'Trim and normalise results before they reach context',b:'The order system returns 40 fields and Unix timestamps. A PostToolUse hook keeps the five fields the agent needs and converts dates to ISO 8601, so context stays small and consistent.',c:'< raw: 40 fields, "placed": 1796169600\n\nafter PostToolUse hook:\n{ "order_id": "A-4471", "item": "Blender",\n  "amount": 89.00, "placed": "2026-12-02",\n  "status": "delivered" }',d:[['D1','PostToolUse hooks'],['D5','Trimming tool output']]},
+ {s:'gate',t:'Second try: the gate opens',b:'Now verified is true and $89.00 is under the agent\'s $500 refund limit, so the hook allows the call. Limits live in code, where they can be tested.',c:'check verified ............ true\ncheck 89.00 <= limit 500.00 true\n> allow process_refund',d:[['D1','Prerequisite gates']]},
+ {s:'refund',t:'A timeout comes back as a structured error',b:'The payment API times out. The tool returns isError with a category and a retryable flag, so Claude retries once instead of guessing or giving up. The retry succeeds.',c:'< { "isError": true,\n    "errorCategory": "transient",\n    "isRetryable": true,\n    "message": "Payment service timeout after 10s" }\n\n> retry process_refund(...)\n< { "refund_id": "R-77310", "status": "issued" }',d:[['D2','Structured error responses']],x:'Returning an empty result as success, or a bare "operation failed" that hides whether a retry could help.'},
+ {s:'resolve',t:'end_turn, with every figure intact',b:'Claude returns stop_reason "end_turn" and replies. Amounts, IDs and dates come from a case-facts block kept outside the summarised history, so they stay exact in a long chat.',c:'CASE FACTS\n  customer: C-2210 (verified)\n  order:    A-4471, Blender, $89.00\n  refund:   R-77310, issued\n\nClaude: "Your $89.00 refund (R-77310) has been\n         issued to your original payment method."',d:[['D5','Case-facts block'],['D1','Loop termination']],x:'Relying on a bigger context window or more frequent summaries; summaries round off exact numbers.'}]},
+{n:'Refund, $1,240',steps:[
+ {s:'msg',t:'A refund outside the agent\'s authority',b:'Same agent, same tools. The difference is a business rule: refunds above $500 need a person.',c:'User: "The laptop from order B-9902 never arrived.\n       That\'s $1,240. Please refund it."',d:[['D1','Workflow design']]},
+ {s:'verify',t:'Verified up front this time',b:'Claude calls get_customer first. The hook would catch it anyway: good prompts and hard rules work together, each doing what it is good at.',c:'> get_customer(email="j.ortiz@example.com")\n< { "customer_id": "C-5874", "verified": true }',d:[['D2','Tool descriptions']]},
+ {s:'lookup',t:'The records disagree with the customer',b:'The carrier marks the parcel delivered; the customer says it never came. The agent records both facts and does not pick a side.',c:'< { "order_id": "B-9902", "amount": 1240.00,\n    "carrier_status": "delivered",\n    "delivered_at": "2026-12-04" }',d:[['D5','Handling ambiguity']]},
+ {s:'gate',blk:1,t:'$1,240 is over the $500 limit, so code blocks it',b:'The hook rejects the refund and tells Claude what to do instead. The decision rests on a rule, not on how sure Claude feels.',c:'> process_refund(order_id="B-9902", amount=1240.00)\n\nPreToolUse hook: BLOCKED\n  "1240.00 exceeds agent limit 500.00.\n   Use escalate_to_human."',d:[['D1','Programmatic enforcement with hooks'],['D5','Escalation triggers']],x:'Escalating when Claude\'s self-rated confidence is low. Self-reported confidence is poorly calibrated; route on rules.'},
+ {s:'esc',t:'A handoff a person can act on without rereading the chat',b:'escalate_to_human receives a structured summary: who, what, amounts, what was checked and a suggested next step. The human agent may never see the transcript.',c:'{ "customer_id": "C-5874",\n  "order_id": "B-9902", "amount": 1240.00,\n  "issue": "Carrier shows delivered 2026-12-04;\n            customer reports not received",\n  "checked": ["identity", "order", "carrier"],\n  "reason": "Refund above $500 authority",\n  "suggested": "Open carrier trace" }',d:[['D1','Structured handoff'],['D5','Preserving context']],x:'Passing the raw transcript, or a one-line note like "customer wants refund".'},
+ {s:'resolve',t:'Tell the customer what happens next',b:'The reply is honest about the handoff and promises nothing the agent cannot deliver.',c:'Claude: "I\'ve passed this to our support team with\n         the order details and carrier record, so you\n         won\'t need to repeat anything."',d:[['D5','Escalation patterns']]}]},
+{n:'Asks for a person',steps:[
+ {s:'msg',t:'An explicit request for a human is enough',b:'When a customer asks for a person, honour it straight away. Tone alone is not a trigger: an annoyed customer with a fixable problem gets help first, and escalation if they then ask.',c:'User: "I don\'t want a bot. Put me through to\n       a person."',d:[['D5','Escalation triggers']],x:'Trying to fix the issue first anyway, or escalating every angry message because of sentiment.'},
+ {s:'loop',t:'Claude goes straight to the escalation tool',b:'stop_reason is "tool_use" with escalate_to_human as the first call. No investigation is needed before honouring the request.',c:'resp.stop_reason == "tool_use"\nresp.content[-1].name == "escalate_to_human"',d:[['D1','Agentic loop']]},
+ {s:'esc',t:'Hand over what is known, and say what is not',b:'The summary is short because little is known. Marking fields as unknown is better than guessing them.',c:'{ "customer_id": null,\n  "verified": false,\n  "issue": "not stated",\n  "reason": "Customer requested a human" }',d:[['D1','Structured handoff']]},
+ {s:'resolve',t:'Confirm and end the turn',b:'A short confirmation, then end_turn.',c:'Claude: "Of course. I\'m connecting you with a\n         member of our team now."',d:[['D5','Escalation patterns']]}]}];
+const TRAPS=[
+ ['Make "verify before refund" reliable','Stronger, louder prompt wording','PreToolUse hook that blocks until verified','D1'],
+ ['Agent picks the wrong tool','Add a router, or more tools','Rewrite descriptions: input, output, when not to use','D2'],
+ ['Decide when to escalate','Negative sentiment, or low self-rated confidence','Explicit request, policy gap or limit, no progress possible','D5'],
+ ['A tool call fails','Empty success, or a generic error string','isError + errorCategory + isRetryable + message','D2'],
+ ['Long chats lose amounts and IDs','Bigger context window, or summarise more','Persistent case-facts block sent every turn','D5'],
+ ['End the agentic loop','Parse reply text for "done"; iteration cap','stop_reason "end_turn"; cap only as a safety net','D1'],
+ ['Backends return mixed formats','Ask Claude in the prompt to convert them','PostToolUse hook normalises before Claude sees it','D1']];
+const QZ=[
+ {q:'Logs show the agent sometimes calls process_refund before get_customer, despite a system prompt rule. What is the most reliable fix?',o:['Repeat the rule in capitals with few-shot examples','Add a PreToolUse hook that blocks process_refund until a verified customer_id exists','Lower the temperature to make behaviour deterministic','Add a classifier that routes refund requests first'],a:1,w:'Business-critical ordering needs deterministic enforcement. Prompt changes reduce failures; a hook removes them.'},
+ {q:'The agent often calls lookup_order when it should call get_customer. Both tools have one-line descriptions. What should you do first?',o:['Merge the two tools into one','Add a routing layer that chooses the tool','Expand both descriptions with inputs, outputs and when to use each instead of the other','Add 20 few-shot examples of correct tool use'],a:2,w:'Tool descriptions are what Claude chooses from. Improving them is the cheapest, highest-leverage first step.'},
+ {q:'Which situation should trigger escalate_to_human?',o:['The customer explicitly asks to speak to a person','The customer\'s message has strongly negative sentiment','Claude rates its own confidence below 0.7','The conversation has gone past three tool calls'],a:0,w:'Explicit requests, policy gaps or limits, and being unable to make progress are sound triggers. Sentiment and self-rated confidence are unreliable.'},
+ {q:'The payment API times out during process_refund. What should the tool return?',o:['An empty result so the loop continues','The string "operation failed"','A structured error with isError, a category such as transient, a retryable flag and a message','Raise an exception that ends the agent loop'],a:2,w:'Structured errors let Claude choose sensibly between retrying, trying another way and escalating.'},
+ {q:'In long conversations the agent starts misquoting order numbers and refund amounts. What is the best fix?',o:['Switch to a model with a larger context window','Summarise the history more often','Ask the customer to restate details each time','Keep a case-facts block of IDs, amounts and dates outside the summarised history and send it every turn'],a:3,w:'Summaries are lossy for exact values. A persistent facts block keeps them verbatim.'},
+ {q:'How should your agentic loop decide it is finished?',o:['When stop_reason is "end_turn"','When the reply text contains "resolved"','After a fixed five iterations','When the response has no text block'],a:0,w:'stop_reason is the contract. "tool_use" means continue; "end_turn" means done. Iteration caps are a safety net, not the exit.'}];
+const SC=[
+ ['Customer support resolution agent',['D1','D2','D5'],1,'Route map of a request through tools, hooks and escalation'],
+ ['Code generation with Claude Code',['D3','D5'],0,'Layered CLAUDE.md stack, plan mode and the edit loop'],
+ ['Multi-agent research system',['D1','D2','D5'],0,'Coordinator hub sending subagents out and merging findings'],
+ ['Developer productivity with Claude',['D1','D2','D3'],0,'Workbench of built-in tools, MCP servers and skills'],
+ ['Claude Code for continuous integration',['D3','D4'],0,'CI pipeline with headless runs and structured review output'],
+ ['Structured data extraction',['D4','D5'],0,'Document to schema, with a validation and retry loop']];
+const FILES={
+agent:{n:'agent_sdk.py',src:`import json
+from datetime import datetime, timezone
+from claude_agent_sdk import (
+    ClaudeAgentOptions, ClaudeSDKClient, HookMatcher,
+    create_sdk_mcp_server, tool,
+)
+# crm, orders, payments, helpdesk, text_of: your backend helpers (stubbed)
+
+REFUND_LIMIT = 500.00  ⟦limit⟧
+case_facts = {"customer_id": None, "verified": False}  ⟦facts⟧
+
+SYSTEM_PROMPT = """You resolve customer support cases.
+Verify the customer before any order or refund action.
+Escalate when the customer asks for a person, when policy
+does not cover the case, or when a tool tells you to."""
+
+# Tools: one job each; the description says when (and when not) to use it
+@tool("get_customer",  ⟦desc⟧
+      "Find and verify a customer by email or phone. Returns "  ⟦desc⟧
+      "customer_id and verified flag. Call BEFORE any order or "  ⟦desc⟧
+      "refund action. Not for order numbers: use lookup_order.",  ⟦desc⟧
+      {"email": str})  ⟦desc⟧
+async def get_customer(args):
+    c = crm.find(args["email"])
+    case_facts.update(customer_id=c.id, verified=c.verified)  ⟦facts⟧
+    return ok({"customer_id": c.id, "verified": c.verified})
+
+@tool("lookup_order",  ⟦desc⟧
+      "Get one order by its number (e.g. A-4471): item, amount, "  ⟦desc⟧
+      "date, delivery status. Needs a verified customer first.",  ⟦desc⟧
+      {"order_id": str})  ⟦desc⟧
+async def lookup_order(args):
+    return ok(orders.get(args["order_id"]))  # raw record, ~40 fields
+
+@tool("process_refund",
+      "Refund an order to the original payment method.",
+      {"order_id": str, "amount": float})
+async def process_refund(args):
+    try:  ⟦err⟧
+        r = payments.refund(args["order_id"], args["amount"], timeout=10)  ⟦err⟧
+    except TimeoutError:  ⟦err⟧
+        return error("transient", retryable=True,  ⟦err⟧
+                     msg="Payment service timeout after 10s")  ⟦err⟧
+    except payments.Declined as e:  ⟦err⟧
+        return error("business", retryable=False, msg=str(e))  ⟦err⟧
+    return ok({"refund_id": r.id, "status": "issued"})
+
+@tool("escalate_to_human",  ⟦escdesc,esc⟧
+      "Hand the case to a human agent. Use when the customer asks "  ⟦escdesc⟧
+      "for a person, policy does not cover the case, or a limit "  ⟦escdesc⟧
+      "blocks you. Send a summary a person can act on alone.",  ⟦escdesc⟧
+      {"customer_id": str, "order_id": str, "amount": float,  ⟦esc⟧
+       "issue": str, "checked": list, "reason": str, "suggested": str})  ⟦esc⟧
+async def escalate_to_human(args):  ⟦esc⟧
+    ticket = helpdesk.create(handoff=args)  # structured, not a transcript  ⟦esc⟧
+    return ok({"ticket": ticket.id})  ⟦esc⟧
+
+# Hooks: business rules enforced in code, not only in the prompt
+async def refund_gate(input_data, tool_use_id, context):  ⟦gate,limit,allow⟧
+    amount = input_data["tool_input"]["amount"]  ⟦gate,limit⟧
+    if not case_facts["verified"]:  ⟦gate⟧
+        return deny("customer not verified: call get_customer first")  ⟦gate⟧
+    if amount > REFUND_LIMIT:  ⟦limit⟧
+        return deny(f"{amount:.2f} exceeds agent limit {REFUND_LIMIT:.2f}. "  ⟦limit⟧
+                    "Use escalate_to_human.")  ⟦limit⟧
+    return {}  # no objection: the call goes ahead  ⟦allow⟧
+
+async def trim_order(input_data, tool_use_id, context):  ⟦trim⟧
+    raw = json.loads(text_of(input_data["tool_response"]))  ⟦trim⟧
+    slim = {k: raw[k] for k in ("order_id", "item", "amount", "status")}  ⟦trim⟧
+    slim["placed"] = datetime.fromtimestamp(  ⟦trim⟧
+        raw["placed"], timezone.utc).date().isoformat()  ⟦trim⟧
+    case_facts["order"] = slim  ⟦trim,facts⟧
+    return {"hookSpecificOutput": {"hookEventName": "PostToolUse",  ⟦trim⟧
+            "updatedToolOutput": json.dumps(slim)}}  # what Claude sees  ⟦trim⟧
+
+async def inject_case_facts(input_data, tool_use_id, context):  ⟦facts⟧
+    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",  ⟦facts⟧
+            "additionalContext": "CASE FACTS " + json.dumps(case_facts)}}  ⟦facts⟧
+
+def deny(reason):  ⟦gate,limit⟧
+    return {"hookSpecificOutput": {"hookEventName": "PreToolUse",  ⟦gate,limit⟧
+            "permissionDecision": "deny",  ⟦gate,limit⟧
+            "permissionDecisionReason": reason}}  ⟦gate,limit⟧
+
+def ok(data):
+    return {"content": [{"type": "text", "text": json.dumps(data)}]}
+
+def error(category, retryable, msg):  ⟦err⟧
+    body = {"errorCategory": category, "isRetryable": retryable, "message": msg}  ⟦err⟧
+    return {"content": [{"type": "text", "text": json.dumps(body)}],  ⟦err⟧
+            "is_error": True}  ⟦err⟧
+
+# Wire it together: four tools, three hooks
+support = create_sdk_mcp_server("support", "1.0.0", tools=[  ⟦wire⟧
+    get_customer, lookup_order, process_refund, escalate_to_human])  ⟦wire⟧
+options = ClaudeAgentOptions(  ⟦wire⟧
+    system_prompt=SYSTEM_PROMPT,  ⟦wire⟧
+    mcp_servers={"support": support},  ⟦wire⟧
+    allowed_tools=["mcp__support__get_customer", "mcp__support__lookup_order",  ⟦wire⟧
+                   "mcp__support__process_refund", "mcp__support__escalate_to_human"],  ⟦wire⟧
+    hooks={
+        "PreToolUse": [HookMatcher(matcher="mcp__support__process_refund",  ⟦gate,limit⟧
+                                   hooks=[refund_gate])],  ⟦gate,limit⟧
+        "PostToolUse": [HookMatcher(matcher="mcp__support__lookup_order",  ⟦trim⟧
+                                    hooks=[trim_order])],  ⟦trim⟧
+        "UserPromptSubmit": [HookMatcher(hooks=[inject_case_facts])],  ⟦facts⟧
+    },
+)
+
+async def handle(message):
+    async with ClaudeSDKClient(options=options) as client:
+        await client.query(message)
+        async for msg in client.receive_response():
+            print(msg)`},
+loop:{n:'loop.py',src:`# What the Agent SDK runs for you: the agentic loop on the Messages API
+import anthropic
+
+client = anthropic.Anthropic()
+
+def run(user_msg):
+    messages = [{"role": "user", "content": user_msg}]
+    for _ in range(25):  # safety net, not the exit  ⟦loop⟧
+        resp = client.messages.create(  ⟦loop⟧
+            model="claude-opus-5-5", max_tokens=16000,  ⟦loop⟧
+            system=SYSTEM_PROMPT, tools=TOOLS, messages=messages)  ⟦loop⟧
+        if resp.stop_reason != "tool_use":  # "end_turn": Claude is done  ⟦loop,end⟧
+            return resp  ⟦loop,end⟧
+        messages.append({"role": "assistant", "content": resp.content})  ⟦loop⟧
+        results = []  ⟦loop⟧
+        for block in resp.content:  ⟦loop⟧
+            if block.type == "tool_use":  ⟦loop⟧
+                out, failed = execute(block.name, block.input)  # hooks run here  ⟦loop⟧
+                results.append({"type": "tool_result", "tool_use_id": block.id,  ⟦loop,err⟧
+                                "content": out, "is_error": failed})  ⟦loop,err⟧
+        messages.append({"role": "user", "content": results})  # all results, one message  ⟦loop⟧
+    return escalate("Loop cap reached without a resolution")`}};
+for(const k in FILES){FILES[k].lines=FILES[k].src.split('\n').map(l=>{const m=l.match(/\s*⟦([\w,]*)⟧\s*$/);return {t:m?l.slice(0,m.index):l,g:m?m[1].split(','):[]}})}
+const IM=[
+ [['agent',['wire'],'Four tools go into one in-process MCP server; <b>allowed_tools</b> keeps the agent to exactly those four.'],
+  ['loop',['loop'],'The SDK runs this loop for you. It keeps calling Claude while <b>stop_reason</b> is "tool_use" and sends every tool result back in one message.'],
+  ['agent',['gate'],'<b>refund_gate</b> is registered as a PreToolUse hook on process_refund. With verified still false, it returns <b>permissionDecision: "deny"</b> and the call never runs.'],
+  ['agent',['desc'],'The description is what Claude chooses from: input, output, when to call it, and which tool to use instead.'],
+  ['agent',['trim'],'<b>trim_order</b> is a PostToolUse hook. It keeps four fields, turns the Unix time into an ISO date, and replaces what Claude sees.'],
+  ['agent',['allow','limit'],'Same hook, second call: verified is true and 89.00 is under the limit, so it returns <b>{}</b> and the call goes ahead.'],
+  ['agent',['err'],'Timeouts become a structured error with <b>errorCategory</b>, <b>isRetryable</b> and <b>is_error</b>, so Claude knows a retry is safe.'],
+  ['agent',['facts'],'<b>case_facts</b> is filled by the tools and the hook, then sent with each prompt by a UserPromptSubmit hook, so exact values never depend on a summary.']],
+ [['agent',['limit'],'The limit is a constant in code, checked by the hook. The prompt can mention it, but the code enforces it.'],
+  ['agent',['desc'],'The same descriptions steer Claude to get_customer first.'],
+  ['agent',['trim'],'The PostToolUse hook keeps the record small, so the conflicting carrier status is easy for Claude to spot.'],
+  ['agent',['limit'],'1240.00 > REFUND_LIMIT, so the hook denies the call, and its reason tells Claude which tool to use instead.'],
+  ['agent',['esc'],'The handoff schema forces a structured summary: IDs, amount, what was checked, why, and a suggested next step.'],
+  ['loop',['end'],'Claude answers without a tool call, so <b>stop_reason</b> is "end_turn" and the loop returns.']],
+ [['agent',['escdesc'],'The escalation triggers live in the tool description, where Claude reads them when it chooses a tool.'],
+  ['loop',['loop'],'The first response is a tool_use for escalate_to_human, so the loop runs that tool right away.'],
+  ['agent',['esc'],'The same structured handoff, with unknown fields left empty instead of guessed.'],
+  ['loop',['end'],'A short reply, then <b>stop_reason</b> "end_turn" ends the loop.']]];
+const QC=[
+ ['SYSTEM_PROMPT += """\nIMPORTANT: ALWAYS call get_customer\nBEFORE process_refund!!!"""\n# Usually obeyed. Not always.','async def refund_gate(input_data, tool_use_id, context):\n    if not case_facts["verified"]:\n        return deny("customer not verified: call get_customer first")\n    return {}\n\nhooks={"PreToolUse": [HookMatcher(\n    matcher="mcp__support__process_refund", hooks=[refund_gate])]}',[0,2]],
+ ['@tool("get_customer", "Gets customer info.", {"email": str})\n@tool("lookup_order", "Gets order info.", {"order_id": str})','@tool("get_customer",\n      "Find and verify a customer by email or phone. Returns "\n      "customer_id and verified flag. Call BEFORE any order or "\n      "refund action. Not for order numbers: use lookup_order.",\n      {"email": str})',[0,3]],
+ ['if sentiment(user_msg) < -0.5 or claude_confidence < 0.7:\n    escalate()  # angry or unsure is not a rule','@tool("escalate_to_human",\n      "Use when the customer asks for a person, policy does not "\n      "cover the case, or a limit blocks you.", {...})\n\nif amount > REFUND_LIMIT:\n    return deny("... Use escalate_to_human.")',[2,0]],
+ ['except TimeoutError:\n    return ok({})  # looks like success\n    # or: return ok("operation failed")','except TimeoutError:\n    return error("transient", retryable=True,\n                 msg="Payment service timeout after 10s")\n\n# error() adds errorCategory, isRetryable and "is_error": True',[0,6]],
+ ['messages = summarise(messages)\n# "customer wants a refund of about $90 for an order"','case_facts["order"] = slim  # exact IDs, amounts, dates\n\nasync def inject_case_facts(input_data, tool_use_id, context):\n    return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",\n            "additionalContext": "CASE FACTS " + json.dumps(case_facts)}}',[0,7]],
+ ['for _ in range(5):\n    resp = client.messages.create(...)\n    if "done" in resp.content[0].text:\n        break','for _ in range(25):  # safety net, not the exit\n    resp = client.messages.create(...)\n    if resp.stop_reason != "tool_use":  # "end_turn"\n        return resp',[0,1]]];
+const TG=[[0,2],[0,3],[1,3],[0,6],[0,7],[0,1],[0,4]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=window.claude?.hot?.data??{};
+let ci=S.ci??0,si=S.si??0,ans=S.ans??{},timer=null;
+window.claude?.hot?.snapshot?.(()=>({ci,si,ans}));
+
+$('pills').innerHTML=SC.map((s,i)=>`<button class="pill" ${i===0?'aria-current="page"':''} data-i="${i}" title="${esc(s[0])}">${i+1}${i===0?' Support agent':''}</button>`).join('');
+$('pills').addEventListener('click',e=>{const b=e.target.closest('.pill');if(b&&b.dataset.i!=='0')$('roadmap').scrollIntoView({behavior:'smooth'})});
+
+const fig=$('fig'),svg=$('map');
+let vert=false,W=0,H=0;
+const M=(fx,fy)=>vert?[(fy<.6?.42:.82)*W,fx*H]:[fx*W,fy*H];
+const at=k=>M(ST[k].x,ST[k].y);
+const pl=(pts,st)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke-linejoin="round" stroke-linecap="round" ${st}/>`;
+function draw(){
+ W=fig.clientWidth;vert=W<560;fig.style.minHeight=vert?'580px':'340px';H=fig.clientHeight;
+ const e=ST.esc;
+ const low=[at('loop'),M(ST.loop.x,e.y),at('esc'),M(ST.resolve.x,e.y),at('resolve')];
+ let h=pl(low,'stroke="rgba(230,245,200,.38)" stroke-width="6"');
+ h+=pl([at('gate'),M(ST.gate.x,e.y)],'stroke="rgba(230,245,200,.38)" stroke-width="6"');
+ h+=pl(MAIN.map(at),'stroke="var(--rail)" stroke-width="8"');
+ for(const k in ST){const [x,y]=at(k),L=ST[k].l,lowR=ST[k].y>.6;
+  let tx,ty,an;
+  if(lowR){tx=x;ty=y+28;an='middle'}else if(vert){tx=x-20;ty=y-4;an='end'}else{tx=x;ty=y-38;an='middle'}
+  h+=`<circle class="st" data-k="${k}" cx="${x}" cy="${y}" r="9"/><text x="${tx}" y="${ty}" text-anchor="${an}"><tspan x="${tx}">${L[0]}</tspan><tspan x="${tx}" dy="16">${L[1]}</tspan></text>`}
+ h+=`<g id="tok" style="transition:none"><circle r="20" fill="none" stroke="var(--coral)" stroke-width="3"/><circle r="5" fill="var(--coral)"/></g>`;
+ svg.innerHTML=h;mark(true)}
+function mark(instant){
+ const c=CASES[ci],st=c.steps[si],seen=new Set(c.steps.slice(0,si+1).map(x=>x.s));
+ svg.querySelectorAll('.st').forEach(n=>{const k=n.dataset.k;n.setAttribute('class','st'+(seen.has(k)?' vis':'')+(k===st.s?' cur':'')+(k===st.s&&st.blk?' blk':''))});
+ const t=$('tok');if(!t)return;const [x,y]=at(st.s);
+ if(!instant)t.style.transition='';t.style.transform=`translate(${x}px,${y}px)`;
+ t.querySelector('circle').setAttribute('stroke',st.blk?'var(--coral)':'var(--lime)');
+ t.lastElementChild.setAttribute('fill',st.blk?'var(--coral)':'var(--lime)')}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+const RE=/(#.*$)|("""|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(import|from|as|def|async|await|return|if|not|for|in|try|except|with|raise|True|False|None|and|or|is)\b/g;
+function hl(t){let o='',last=0,m;RE.lastIndex=0;while((m=RE.exec(t))){o+=esc(t.slice(last,m.index));o+=m[1]?`<span class="tc">${esc(m[1])}</span>`:m[2]?`<span class="ts">${esc(m[2])}</span>`:`<span class="tk">${esc(m[3])}</span>`;last=RE.lastIndex}return o+esc(t.slice(last))}
+const rng=a=>{const r=[];a.forEach(n=>{const l=r[r.length-1];if(l&&n===l[1]+1)l[1]=n;else r.push([n,n])});return r.map(([a,b])=>a===b?a:a+'–'+b).join(', ')};
+const hits=(f,tags)=>FILES[f].lines.map((l,i)=>l.g.some(g=>tags.includes(g))?i+1:0).filter(Boolean);
+let file='agent';
+function code(scroll){
+ const [f0,tags,note]=IM[ci][si],st=CASES[ci].steps[si];
+ $('ftabs').innerHTML=Object.keys(FILES).map(k=>{const n=hits(k,tags).length;return `<button class="ftab" aria-pressed="${k===file}" data-f="${k}">${FILES[k].n}${n?`<span class="n">${n}</span>`:''}</button>`}).join('');
+ const h=new Set(hits(file,tags));
+ $('inote').innerHTML=file===f0?`<b>Lines ${rng([...h])}.</b> ${note}`:(h.size?`Also in this file: lines ${rng([...h])}.`:`Nothing in ${FILES[file].n} runs in this step. The highlighted code is in ${FILES[f0].n}.`);
+ const c=$('code');c.classList.toggle('bk',!!st.blk);
+ c.innerHTML=`<div class="lines">${FILES[file].lines.map((l,i)=>`<div class="cl${h.has(i+1)?' hl':''}"><span class="ln">${i+1}</span><span>${hl(l.t)||' '}</span></div>`).join('')}</div>`;
+ if(scroll){const first=c.querySelector('.hl');if(first)c.scrollTo({top:Math.max(0,first.offsetTop-48),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}
+$('ftabs').onclick=e=>{const b=e.target.closest('.ftab');if(b){file=b.dataset.f;code(true)}};
+function goTo(c,s){stop();ci=c;si=s;render();document.querySelector('.top').scrollIntoView({behavior:'smooth'})}
+
+function render(){
+ const c=CASES[ci],st=c.steps[si],L=ST[st.s].l.join(' ');
+ $('cases').innerHTML=CASES.map((k,i)=>`<button class="btn" aria-pressed="${i===ci}" data-i="${i}">${esc(k.n)}</button>`).join('');
+ $('dots').innerHTML=c.steps.map((x,i)=>`<button class="dot${i<=si?' on':''}${x.blk?' x':''}" data-i="${i}" aria-label="Step ${i+1}"></button>`).join('');
+ $('card').innerHTML=`<div class="meta"><span>Step ${si+1} of ${c.steps.length} · ${esc(L)}</span>${st.blk?'<span class="blocked">Call blocked</span>':''}</div>
+  <h3>${esc(st.t)}</h3><p style="margin:0">${esc(st.b)}</p><pre><code>${esc(st.c)}</code></pre>
+  <div class="chips">${st.d.map(([k,t])=>`<span class="chip"><i style="background:${col(k)}"></i>${k} · ${esc(t)}</span>`).join('')}</div>
+  ${st.x?`<div class="trap"><b>Exam trap.</b> ${esc(st.x)}</div>`:''}
+  <button class="jump" id="tocode">Implementation: ${FILES[IM[ci][si][0]].n}, lines ${rng(hits(IM[ci][si][0],IM[ci][si][1]))} ↓</button>`;
+ $('tocode').onclick=()=>$('impl').scrollIntoView({behavior:'smooth'});
+ file=IM[ci][si][0];code(true);
+ $('prev').disabled=si===0;$('next').disabled=si===c.steps.length-1&&ci===CASES.length-1;
+ mark(false)}
+function go(d){const c=CASES[ci];
+ if(d>0){if(si<c.steps.length-1)si++;else if(ci<CASES.length-1){ci++;si=0}else{stop();return}}
+ else if(si>0)si--;render()}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+$('next').onclick=()=>{stop();go(1)};$('prev').onclick=()=>{stop();go(-1)};
+$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='Pause';timer=setInterval(()=>go(1),3600)};
+$('cases').onclick=e=>{const b=e.target.closest('button');if(b){stop();ci=+b.dataset.i;si=0;render()}};
+$('dots').onclick=e=>{const b=e.target.closest('button');if(b){stop();si=+b.dataset.i;render()}};
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.key==='ArrowRight'){stop();go(1)}if(e.key==='ArrowLeft'){stop();go(-1)}});
+
+const cnt={};CASES.forEach(c=>c.steps.forEach(s=>new Set(s.d.map(x=>x[0])).forEach(k=>cnt[k]=(cnt[k]||0)+1)));
+const max=Math.max(...Object.values(cnt));
+$('bars').innerHTML=Object.keys(D).map(k=>{const v=cnt[k]||0;return `<div class="bar"><div class="t">${k} ${esc(D[k].n)}<small>${v} step${v===1?'':'s'} in this scenario</small></div><div class="track"><div class="fill" style="width:${v/max*100}%;background:${col(k)}"></div></div><div class="v">${D[k].w}%</div></div>`}).join('');
+
+$('traps').tBodies[0].innerHTML=TRAPS.map((r,i)=>`<tr><td data-l="Decision"><b>${esc(r[0])}</b></td><td class="bad" data-l="Tempting">${esc(r[1])}</td><td class="good" data-l="Architect">${esc(r[2])}</td><td data-l="Domain"><span class="dm"><i style="background:${col(r[3])}"></i>${r[3]}</span></td><td data-l="Code"><button class="show" data-g="${i}">Show in code</button></td></tr>`).join('');
+$('traps').onclick=e=>{const b=e.target.closest('.show');if(b){const [c,s]=TG[b.dataset.g];goTo(c,s)}};
+
+function quiz(){
+ $('quiz').innerHTML=QZ.map((q,i)=>{const a=ans[i];return `<div class="q"><p class="s">${i+1}. ${esc(q.q)}</p>${q.o.map((o,j)=>`<button class="opt${a!=null&&j===q.a?' right':''}${a===j&&j!==q.a?' wrong':''}" data-q="${i}" data-o="${j}" ${a!=null?'disabled':''}>${'ABCD'[j]}. ${esc(o)}</button>`).join('')}${a!=null?`<p class="why"><b style="color:${a===q.a?'var(--ok)':'var(--bad)'}">${a===q.a?'Correct.':'Not quite.'}</b> ${esc(q.w)}</p>
+ <div class="qc"><div><div class="lab bad">The tempting answer in code</div><pre class="bad"><code>${QC[i][0].split('\n').map(hl).join('\n')}</code></pre></div>
+ <div><div class="lab good">${'ABCD'[q.a]}. The architect's answer in code</div><pre><code>${QC[i][1].split('\n').map(hl).join('\n')}</code></pre></div>
+ <button class="jump" data-go="${i}">Watch it run in the demo ↑</button></div>`:''}</div>`}).join('');
+ const n=Object.keys(ans).length,r=Object.entries(ans).filter(([i,a])=>QZ[i].a===a).length;
+ $('sc').textContent=`${r} / ${n}`;$('sct').textContent=n===QZ.length?`correct, all ${QZ.length} answered`:`correct of ${n} answered`;
+ try{localStorage.setItem('cca-s1-quiz',JSON.stringify(ans))}catch(e){}}
+try{if(!S.ans){const v=JSON.parse(localStorage.getItem('cca-s1-quiz')||'null');if(v)ans=v}}catch(e){}
+$('quiz').onclick=e=>{const g=e.target.closest('[data-go]');if(g){const [c,s]=QC[g.dataset.go][2];goTo(c,s);return}const b=e.target.closest('.opt');if(b){ans[b.dataset.q]=+b.dataset.o;quiz()}};
+$('reset').onclick=()=>{ans={};quiz()};
+
+$('mx').innerHTML=`<thead><tr><th>Scenario</th>${Object.keys(D).map(k=>`<th title="${esc(D[k].n)}">${k}</th>`).join('')}<th>Lab</th></tr></thead><tbody>${SC.map((s,i)=>`<tr><td><b>${i+1}. ${esc(s[0])}</b><span class="idea">${esc(s[3])}</span></td>${Object.keys(D).map(k=>`<td>${s[1].includes(k)?`<span class="on" style="background:${col(k)}" aria-label="${k}"></span>`:''}</td>`).join('')}<td><span class="st-b ${s[2]?'done':'next'}">${s[2]?'Built':'Next'}</span></td></tr>`).join('')}</tbody>`;
+
+render();quiz();
+}
+</script>
+</body>
+</html>

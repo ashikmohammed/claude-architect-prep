@@ -1,9 +1,9 @@
 import json
-from mcp.server.fastmcp import FastMCP
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver import MCPServer          # mcp >= 2 (was FastMCP in 1.x)
+from mcp.server.mcpserver.exceptions import ToolError
 from tickets_api import api  # your ticket system client (stubbed)
 
-mcp = FastMCP("tickets")
+mcp = MCPServer("tickets")
 
 @mcp.tool()
 def get_ticket(ticket_id: str) -> dict:

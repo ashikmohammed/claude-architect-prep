@@ -55,11 +55,11 @@ Edit   old_string="const threeDsPolicy = {\\n  maxAttempts: 3"   # add context  
        -> ok  ⟦rw⟧
 # If no unique string exists: Read the file, then Write the corrected file  ⟦rw⟧`},
 server:{n:'tools/tickets_server.py',lang:'py',src:`import json
-from mcp.server.fastmcp import FastMCP
-from mcp.server.fastmcp.exceptions import ToolError
+from mcp.server.mcpserver import MCPServer          # mcp >= 2 (was FastMCP in 1.x)
+from mcp.server.mcpserver.exceptions import ToolError
 from tickets_api import api  # your ticket system client (stubbed)
 
-mcp = FastMCP("tickets")
+mcp = MCPServer("tickets")
 
 @mcp.tool()  ⟦desc⟧
 def get_ticket(ticket_id: str) -> dict:  ⟦desc⟧

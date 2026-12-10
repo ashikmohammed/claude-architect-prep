@@ -30,9 +30,9 @@ Checked against: claude-agent-sdk 0.2.190, anthropic 2.19.0, mcp 2.3.0, pydantic
 
 | Lab | Run from | Command | Replace first |
 |---|---|---|---|
-| S1 Support agent | `scenarios/01-*/code` | `python agent_sdk.py` or `python loop.py` | `crm`, `orders`, `payments`, `helpdesk` |
+| S1 Support agent | `scenarios/01-*/code` | `python -c "import asyncio, agent_sdk; asyncio.run(agent_sdk.handle('Refund order A-4471'))"` (or `loop.run(...)`) | `crm`, `orders`, `payments`, `helpdesk` |
 | S2 Claude Code | your own repo | copy `CLAUDE.md`, `.claude/` in, then `bash session.sh` | nothing |
-| S3 Research | `scenarios/03-*/code` | `python coordinator.py` | nothing (uses built-in WebSearch) |
+| S3 Research | `scenarios/03-*/code` | `python -c "import asyncio, coordinator; asyncio.run(coordinator.research('EV battery market 2026'))"` | nothing (uses built-in WebSearch) |
 | S4 Dev productivity | your own repo | copy `.mcp.json` + `tools/`, `export TICKETS_TOKEN=...`, `claude` | `tickets_api` client |
 | S5 CI review | a GitHub repo | copy `.github/` + `CLAUDE.md`, add the secret, open a PR | nothing |
-| S6 Extraction | `scenarios/06-*/code` | `python extract.py` / `python batch.py` | `examples`, `save`, `resubmit` |
+| S6 Extraction | `scenarios/06-*/code` | `python -c "import extract; print(extract.extract(open('invoice.txt').read()))"`; `python batch.py` submits a batch | `examples`, `save`, `resubmit` |

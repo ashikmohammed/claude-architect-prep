@@ -215,6 +215,7 @@ dialog::backdrop{background:rgba(0,20,16,.55)}
 
 <script src="progress.js"></script>
 <script src="mock/questions.js"></script>
+<script src="concepts/cards.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -346,7 +347,7 @@ function review(){
   return `<article class="rq"><div class="tag">Question ${k+1} · ${esc(NAMES[it.s])} · D${q.d} ${esc(DOM[q.d][0])} · task ${esc(q.ts)}${cur.flags[k]?' · flagged':''}${q.k>1?' · select '+q.k:''}</div>
   <div class="stem" style="margin-top:6px">${esc(q.stem)}</div>
   <div class="opts">${q.o.map((o,j)=>{const cls=q.right.includes(j)?'right':a.includes(j)?'wrong':'';return `<button class="opt ${cls}" disabled><span class="l">${L[j]}</span><span>${esc(o[0])}<span class="why">${esc(o[1])}</span></span></button>`}).join('')}</div>
-  <div class="res ${ok?'ok':'no'}">${ok?'Correct':cur.ans[k]?'Incorrect':'Not answered'}</div></article>`}).join('')||'<p class="lead">Nothing in this filter.</p>';
+  <div class="res ${ok?'ok':'no'}" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">${ok?'Correct':cur.ans[k]?'Incorrect':'Not answered'} ${Concepts.chip(it.s,q.ts)}</div></article>`}).join('')||'<p class="lead">Nothing in this filter.</p>';
 }
 $('rfil').onclick=e=>{const b=e.target.closest('[data-f]');if(b){rfilter=b.dataset.f;review()}};
 $('again').onclick=()=>{cur=newAttempt();save();qi=0;examView()};

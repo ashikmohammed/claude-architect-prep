@@ -160,6 +160,14 @@ td.bad{color:var(--bad)}td.good{color:var(--ok);font-weight:600}
  </div>
 </header>
 
+<section class="band alt" id="concepts">
+ <div class="wrap">
+  <h2 id="conH">Core concepts</h2>
+  <p class="lead">The ideas this scenario’s questions test. Each card gives the idea, the tempting answer next to the architect’s, a rule of thumb, and the details behind it. The tags are the exam guide’s task statements.</p>
+  <div id="cards"></div>
+ </div>
+</section>
+
 <section class="band">
  <div class="wrap grid2">
   <div><h2 id="barsH">Domains in this scenario</h2><p class="lead">Each bar counts how many steps across this scenario's cases touch a domain. The figure on the right is that domain's share of the whole exam.</p></div>
@@ -195,6 +203,9 @@ td.bad{color:var(--bad)}td.good{color:var(--ok);font-weight:600}
 </section>
 
 <script src="progress.js"></script>
+<script src="practice/questions.js"></script>
+<script src="mock/questions.js"></script>
+<script src="concepts/cards.js"></script>
 <script src="scenarios/01-customer-support-agent/scenario.js"></script>
 <script src="scenarios/02-code-generation-claude-code/scenario.js"></script>
 <script src="scenarios/03-multi-agent-research/scenario.js"></script>
@@ -308,7 +319,7 @@ function study(){
 $('traps').onclick=e=>{const b=e.target.closest('.show');if(b){const [c,s]=S().traps[b.dataset.g][4];goTo(c,s)}};
 function quiz(){
  const sc=S(),A=ans[sc.n];
- $('quiz').innerHTML=sc.quiz.map((q,i)=>{const a=A[i];const cd=(s,lg)=>s.split('\n').map(l=>hl(lg||q.lang||'py',l)).join('\n');return `<div class="q"><p class="s">${i+1}. ${esc(q.q)}</p>${q.o.map((o,j)=>`<button class="opt${a!=null&&j===q.a?' right':''}${a===j&&j!==q.a?' wrong':''}" data-q="${i}" data-o="${j}" ${a!=null?'disabled':''}>${'ABCD'[j]}. ${esc(o)}</button>`).join('')}${a!=null?`<p class="why"><b style="color:${a===q.a?'var(--ok)':'var(--bad)'}">${a===q.a?'Correct.':'Not quite.'}</b> ${esc(q.w)}</p>
+ $('quiz').innerHTML=sc.quiz.map((q,i)=>{const a=A[i];const cd=(s,lg)=>s.split('\n').map(l=>hl(lg||q.lang||'py',l)).join('\n');return `<div class="q"><p class="s">${i+1}. ${esc(q.q)}</p>${a!=null?`<p style="margin:-4px 0 10px">${Concepts.labChip(sc.n,i)}</p>`:''}${q.o.map((o,j)=>`<button class="opt${a!=null&&j===q.a?' right':''}${a===j&&j!==q.a?' wrong':''}" data-q="${i}" data-o="${j}" ${a!=null?'disabled':''}>${'ABCD'[j]}. ${esc(o)}</button>`).join('')}${a!=null?`<p class="why"><b style="color:${a===q.a?'var(--ok)':'var(--bad)'}">${a===q.a?'Correct.':'Not quite.'}</b> ${esc(q.w)}</p>
  <div class="qc"><div><div class="lab bad">The tempting answer in code</div><pre class="bad"><code>${cd(q.bad,q.bl)}</code></pre></div>
  <div><div class="lab good">${'ABCD'[q.a]}. The architect's answer in code</div><pre><code>${cd(q.good,q.gl)}</code></pre></div>
  <button class="jump" data-go="${i}">Watch it run in the demo ↑</button></div>`:''}</div>`}).join('');
@@ -325,7 +336,7 @@ function open(){
  const m=(location.hash||'').match(/^#s([1-6])$/),n=m?+m[1]:cur;
  cur=SC.some(s=>s.n===n)?n:SC[0].n;stop();
  const sc=S();document.title='CCA Scenario Lab';$('title').textContent=sc.title;$('sub').textContent=`Scenario ${sc.n} of 6. ${sc.sub}`;
- tabs();draw();render();study();$('moreSets').href='practice.html#'+sc.n+'A'}
+ tabs();draw();render();study();$('moreSets').href='practice.html#'+sc.n+'A';$('conH').textContent=`Core concepts for scenario ${sc.n}`;Concepts.render($('cards'),sc.n,{practise:true})}
 window.addEventListener('hashchange',open);
 if(SC.length){open();Progress.sync(SC.map(s=>'cca-s'+s.n+'-quiz'),(k,v)=>{ans[+k.match(/\d/)[0]]=v||{};quiz();matrix()})}else $('sub').textContent='The scenario files did not load.';
 }

@@ -88,6 +88,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 .src{font-size:15px}
 .src li{margin-bottom:8px}
 .note{font-size:13.5px;color:var(--mute);margin-top:14px}
+.conbox{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--panel)}
+.conbox>summary{cursor:pointer;font:700 17px "Inter Tight",Inter,sans-serif;min-height:32px}
 </style>
 </head>
 <body>
@@ -110,6 +112,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
    <div><div class="meta" id="setmeta"></div><h2 id="settitle"></h2><p class="lead" id="setlead"></p></div>
    <div class="score"><b id="sc">0 / 0</b><span class="lead" id="sct"></span><button class="sbtn" id="reset">Reset this set</button></div>
   </div>
+  <details class="conbox" id="conbox"><summary id="consum">Core concepts for this scenario</summary><div id="cards"></div></details>
   <div class="qs" id="qs"></div>
   <div class="navset"><button id="prevset">&larr; Previous set</button><button id="nextset">Next set &rarr;</button></div>
  </div>
@@ -136,6 +139,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 
 <script src="progress.js"></script>
 <script src="practice/questions.js"></script>
+<script src="mock/questions.js"></script>
+<script src="concepts/cards.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -171,6 +176,7 @@ function render(){
  const s=cur,A=ans[s.key],t=stats(s);
  $('setmeta').innerHTML=`Scenario ${s.n} · Set ${s.set}`;
  $('settitle').textContent=NAMES[s.n];
+ if($('cards').dataset.n!=s.n){Concepts.render($('cards'),s.n,{});$('cards').dataset.n=s.n;$('consum').textContent=`Core concepts for scenario ${s.n} · ${Concepts.cards[s.n].length} cards. Read these before or after the set.`}
  $('setlead').textContent='Answer each question to see why every option you picked, and the right one, is right or wrong.';
  $('sc').textContent=`${t.c} / ${t.n}`;$('sct').textContent=t.n===s.qs.length?'correct, set finished':`correct · ${s.qs.length-t.n} to go`;
  $('qs').innerHTML=s.qs.map((q,i)=>{
@@ -186,7 +192,7 @@ function render(){
    ${!done&&q.k>1?`<button class="submit" data-submit ${p.length===q.k?'':'disabled'}>Check my ${q.k} answers</button>`:''}
    ${done?`<div class="verdict ${isRight(q,a)?'ok':'no'}">${isRight(q,a)?'Correct.':'Not quite. The right answer'+(q.k>1?'s are ':' is ')+q.right.map(r=>L[r]).join(' and ')+'.'}</div>
    ${q.o.some((_,j)=>!q.right.includes(j)&&!a.includes(j))?`<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14.5px;color:var(--mute)">Why the other options are wrong</summary><ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--mute)">${q.o.map((o,j)=>q.right.includes(j)||a.includes(j)?'':`<li><b>${L[j]}.</b> ${esc(o[1])}</li>`).join('')}</ul></details>`:''}`:''}
-   <div class="ts">Exam guide task statement ${esc(q.ts)}</div>
+   <div class="ts" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">${done?Concepts.chip(s.n,q.ts):''}<span>Exam guide task statement ${esc(q.ts)}</span></div>
   </article>`}).join('');
  grid();doms();
 }

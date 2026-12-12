@@ -4,6 +4,8 @@
 
 **Practice sets: `practice.html`.** Two extra sets of 8 questions per scenario (96 in total), each mapped to a task statement in Anthropic's official exam guide (v1.0, July 2026), including select-two items, with per-option explanations, domain accuracy and saved progress.
 
+**Core concept cards.** 38 cards (5–8 per scenario) in `concepts/cards.js`, also written to each scenario folder as `CONCEPTS.md`. Each gives the idea, the tempting vs the architect's answer, a rule of thumb and the details. They appear in the Scenario Lab, above each practice set, and as a link on every question once answered. `node tools/check_concepts.js` confirms every practice, mock and lab question maps to a card.
+
 **Timed mock exam: `mock.html`.** 60 questions in 120 minutes from 4 randomly drawn scenarios (15 each), drawn from a separate bank of 90 original questions. No feedback until you submit; then score, domain and scenario breakdowns, and a full review. Answers and the clock survive a reload; past attempts are kept.
 
 Visual study app for the **Claude Certified Architect – Foundations** exam. Each of the

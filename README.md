@@ -2,6 +2,8 @@
 
 **New here? Open `fundamentals.html` first:** a 9-step visual guide to the basics (API call, context, structured output, tools, agent loop, hooks, MCP, subagents, Claude Code), an overview of the six scenarios, and 17 practice questions with explanations.
 
+**Practice sets: `practice.html`.** Two extra sets of 8 questions per scenario (96 in total), each mapped to a task statement in Anthropic's official exam guide (v1.0, July 2026), including select-two items, with per-option explanations, domain accuracy and saved progress.
+
 Visual study app for the **Claude Certified Architect – Foundations** exam. Each of the
 exam's six scenarios has an interactive lab that links every design decision to its exam
 domain and to the lines of code that implement it.

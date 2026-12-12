@@ -135,7 +135,7 @@ td.bad{color:var(--bad)}td.good{color:var(--ok);font-weight:600}
 <header class="band top">
  <div class="wrap">
   <nav class="tabs" id="pills" aria-label="Scenarios"></nav>
-  <div class="head"><div><h1 id="title">CCA Scenario Lab</h1><p class="sub" id="sub">Loading the six scenario labs…</p></div><a class="pill" href="fundamentals.html" style="text-decoration:none">New here? Start with the fundamentals &rarr;</a></div>
+  <div class="head"><div><h1 id="title">CCA Scenario Lab</h1><p class="sub" id="sub">Loading the six scenario labs…</p></div><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="pill" href="fundamentals.html" style="text-decoration:none">New here? Start with the fundamentals &rarr;</a><a class="pill" href="practice.html" style="text-decoration:none">Practice sets (96 questions) &rarr;</a></div></div>
   <div class="stage">
    <div class="left">
     <div class="figwrap"><div class="fig" id="fig"><svg id="map" role="img" aria-label="Route map of the scenario"></svg></div></div>
@@ -178,7 +178,7 @@ td.bad{color:var(--bad)}td.good{color:var(--ok);font-weight:600}
 <section class="band">
  <div class="wrap">
   <div class="head" style="margin-bottom:0">
-   <div><h2>Practice questions</h2><p class="lead">Written in the exam's scenario style. Pick an answer to see why it is right or wrong, with the code for both the tempting answer and the right one.</p></div>
+   <div><h2>Practice questions</h2><p class="lead">Written in the exam's scenario style. Pick an answer to see why it is right or wrong, with the code for both the tempting answer and the right one. Want more? <a id="moreSets" href="practice.html">Two more sets of 8 for this scenario &rarr;</a></p></div>
    <div class="score"><b id="sc">0 / 0</b><span id="sct" class="lead">answered</span><button class="sbtn" id="reset">Reset</button></div>
   </div>
   <p class="lead savestate" data-save-state style="font-size:14px;margin:8px 0 0"></p>
@@ -325,7 +325,7 @@ function open(){
  const m=(location.hash||'').match(/^#s([1-6])$/),n=m?+m[1]:cur;
  cur=SC.some(s=>s.n===n)?n:SC[0].n;stop();
  const sc=S();document.title='CCA Scenario Lab';$('title').textContent=sc.title;$('sub').textContent=`Scenario ${sc.n} of 6. ${sc.sub}`;
- tabs();draw();render();study()}
+ tabs();draw();render();study();$('moreSets').href='practice.html#'+sc.n+'A'}
 window.addEventListener('hashchange',open);
 if(SC.length){open();Progress.sync(SC.map(s=>'cca-s'+s.n+'-quiz'),(k,v)=>{ans[+k.match(/\d/)[0]]=v||{};quiz();matrix()})}else $('sub').textContent='The scenario files did not load.';
 }

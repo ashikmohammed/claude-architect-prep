@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCA Fundamentals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same system as the Scenario Lab: deep green band, lime rail, coral for blocks.
+   One diagram grows a piece per step; the newest piece glows, older pieces stay, future pieces are hidden. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e6eeea);--mute:light-dark(#50615b,#9db0a9);--line:light-dark(#dbe2de,#25322e);--panel:light-dark(#f2f5f1,#15201c);--card:light-dark(#ffffff,#111a17);--top:light-dark(#00463c,#062a24);--lime:#e6f5c8;--rail:#c7ec7f;--coral:#ff6f59;--ok:light-dark(#0b7a50,#5fd39b);--bad:light-dark(#c4361f,#ff8a76);
+--d1:light-dark(#0f8f62,#47cf96);--d2:light-dark(#2a62d6,#7aa6ff);--d3:light-dark(#b97500,#f2b84b);--d4:light-dark(#b8357f,#f08cc4);--d5:light-dark(#6a4be0,#ab98ff)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:8px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--top);color:var(--lime)}
+.top .sub{color:#cfe3d7;max-width:64ch;margin-top:10px}
+.alt{background:var(--panel)}
+.lead{color:var(--mute);max-width:70ch}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px;align-items:center}
+.parts a,.pill{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid rgba(230,245,200,.35);background:transparent;color:#cfe3d7;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.parts a:hover,.pill:hover{border-color:var(--lime)}
+.parts .back{margin-left:auto}
+.pill b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(230,245,200,.16);font-size:12.5px}
+.pill[aria-current]{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.pill[aria-current] b{background:#00463c;color:var(--lime)}
+.pill.seen b{background:var(--rail);color:#00463c}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 18px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.figwrap{overflow-x:auto;border-radius:14px;background:rgba(0,0,0,.14)}
+.fig{min-width:720px}
+svg{display:block;width:100%;height:auto}
+.ctl{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+.btn{font:600 14.5px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid rgba(230,245,200,.4);background:transparent;color:var(--lime);cursor:pointer}
+.btn:hover{background:rgba(230,245,200,.1)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.go{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.stepname{font:600 15px Inter,sans-serif;color:#cfe3d7}
+/* diagram */
+.n rect{fill:#0b3a32;stroke:rgba(230,245,200,.45);stroke-width:1.5}
+.n text,.t{fill:var(--lime);font-family:Inter,sans-serif}
+.big{font:700 20px "Inter Tight",Inter,sans-serif}
+.sm{font-size:13px;fill:#b8d2c4}
+.xs{font-size:12px;fill:#b8d2c4}
+.zone{fill:rgba(230,245,200,.035);stroke:rgba(230,245,200,.14)}
+.zl{font:600 11.5px Inter,sans-serif;letter-spacing:.08em;fill:#9fc0b1}
+.ar{stroke:var(--rail);stroke-width:2.2;fill:none}
+.chip rect{fill:rgba(199,236,127,.14);stroke:var(--rail);stroke-width:1}
+.chip text{fill:var(--lime);font:600 12px ui-monospace,Menlo,monospace}
+.gate rect{fill:var(--coral);stroke:none}
+.gate text{fill:#2a0c06;font:700 12px Inter,sans-serif}
+.frame{fill:none;stroke:var(--rail);stroke-width:1.6;stroke-dasharray:7 6}
+[data-s]{transition:opacity .45s}
+.hide{opacity:0;pointer-events:none}
+.old{opacity:.62}
+.new{opacity:1}
+.new.n rect,.new .n rect{stroke:var(--rail);stroke-width:3;filter:drop-shadow(0 0 7px rgba(199,236,127,.55))}
+.new.chip rect{stroke-width:2.2}
+.new.ar,.new .ar{stroke-width:3.2}
+.newtag{fill:var(--rail);font:700 11px Inter,sans-serif;letter-spacing:.06em}
+#dot{fill:#fff;stroke:var(--rail);stroke-width:3}
+#dot.blocked{fill:var(--coral);stroke:#fff}
+/* step detail */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(22px,4vw,48px);align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.kicker{font:600 13px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.one{font:600 clamp(20px,2.3vw,25px)/1.3 "Inter Tight",Inter,sans-serif;margin-bottom:14px}
+.body ul{margin:0 0 12px;padding-left:20px}.body li{margin-bottom:6px}
+.box{border-radius:12px;padding:14px 16px;margin-top:14px;border:1px solid var(--line);background:var(--card)}
+.box.exam{border-left:5px solid var(--coral)}
+.box h4{margin:0 0 4px;font:700 14px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.box p{margin:0}
+details.box summary{cursor:pointer;font-weight:600;min-height:28px}
+details.box[open] summary{margin-bottom:8px}
+.dchip{display:inline-block;font:600 12.5px Inter,sans-serif;padding:3px 9px;border-radius:999px;color:#fff;margin-right:6px;vertical-align:middle}
+.labs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lab{font:600 14px Inter,sans-serif;border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none;background:var(--card);min-height:44px;display:inline-flex;align-items:center}
+.lab:hover{border-color:var(--ok)}
+pre{margin:0;overflow-x:auto;padding:14px 16px;border-radius:12px;background:light-dark(#0f201c,#0a110f);color:#dfeee5;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ck{color:#ff9e8a}.cs{color:#c7ec7f}.cc{color:#86a597;font-style:italic}.cn{color:#f2b84b}
+.cap{font-size:14px;color:var(--mute);margin:8px 2px 0}
+/* scenarios */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:18px}
+@media(max-width:420px){.cards{grid-template-columns:1fr}}
+.sc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.sc .num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--top);color:var(--lime);font:700 15px Inter,sans-serif;margin-right:10px;flex:none}
+.sc h3{display:flex;align-items:center;margin:0}
+.sc p{margin:0}
+.sc .lbl{font:600 12.5px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.uses{display:flex;flex-wrap:wrap;gap:6px}
+.use{font:500 13.5px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer;min-height:34px}
+.use:hover{border-color:var(--ok)}
+.sc ul{margin:0;padding-left:18px;font-size:15px}
+.sc .open{margin-top:auto;align-self:flex-start}
+/* Q&A */
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px}
+.score{display:flex;align-items:center;gap:12px}
+.score b{font:700 28px "Inter Tight",Inter,sans-serif}
+.sbtn{font:600 14px Inter,sans-serif;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 6px}
+.f{font:600 13.5px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:38px}
+.f[aria-pressed=true]{background:var(--top);color:var(--lime);border-color:var(--top)}
+.qs{display:grid;gap:16px;margin-top:12px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.q .meta{font:600 12.5px Inter,sans-serif;color:var(--mute);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px}
+.q .stem{font-weight:600;font-size:17px;margin-bottom:12px}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;text-align:left;font:15.5px/1.5 Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ok)}
+.opt .l{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel);font:700 13px Inter,sans-serif}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}
+.opt.right .l{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--bg))}
+.opt.wrong .l{background:var(--bad);color:#fff}
+.opt .why{display:block;font-size:14.5px;color:var(--mute);margin-top:4px}
+.verdict{margin-top:12px;font-weight:600}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--bad)}
+.rev{font:600 14px Inter,sans-serif;background:none;border:0;padding:0;color:var(--ok);text-decoration:underline;cursor:pointer;margin-top:6px}
+.note{font-size:13.5px;color:var(--mute);margin-top:18px}
+@media (prefers-reduced-motion:reduce){[data-s]{transition:none}}
+</style>
+</head>
+<body>
+<header class="band top" id="top">
+ <div class="wrap">
+  <nav class="parts" aria-label="Parts">
+   <a href="#learn">1 · Fundamentals</a><a href="#scenarios">2 · The six scenarios</a><a href="#qa">3 · Questions</a>
+   <a class="back" href="index.html">Scenario Lab &rarr;</a>
+  </nav>
+  <div class="head"><div>
+   <h1>How a Claude system is built, one piece at a time</h1>
+   <p class="sub">Nine steps. Each step adds one piece to the same picture, so by step 9 you can see how every exam scenario fits together. The glowing piece is the new one.</p>
+  </div></div>
+  <nav class="steps" id="steps" aria-label="Steps"></nav>
+  <div class="figwrap"><div class="fig">
+<svg id="dia" viewBox="0 0 900 480" role="img" aria-label="Diagram of a Claude system that grows with each step">
+ <defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c7ec7f"/></marker></defs>
+ <rect class="zone" x="10" y="10" width="444" height="460" rx="16"/>
+ <rect class="zone" x="468" y="10" width="422" height="460" rx="16"/>
+ <text class="zl" x="28" y="456">YOUR SIDE · your code, your servers</text>
+ <text class="zl" x="486" y="456">ANTHROPIC · the model</text>
+
+ <!-- step 9: Claude Code -->
+ <g data-s="9">
+  <rect class="frame" x="20" y="20" width="424" height="420" rx="12"/>
+  <text class="t" x="34" y="96" style="font:700 14px Inter,sans-serif">Claude Code = this whole side, already built</text>
+  <g class="chip"><rect x="34" y="34" width="98" height="26" rx="6"/><text x="83" y="51" text-anchor="middle">CLAUDE.md</text></g>
+  <g class="chip"><rect x="140" y="34" width="116" height="26" rx="6"/><text x="198" y="51" text-anchor="middle">settings.json</text></g>
+  <g class="chip"><rect x="264" y="34" width="72" height="26" rx="6"/><text x="300" y="51" text-anchor="middle">skills/</text></g>
+  <g class="chip"><rect x="344" y="34" width="86" height="26" rx="6"/><text x="387" y="51" text-anchor="middle">.mcp.json</text></g>
+ </g>
+
+ <!-- step 1: app, Claude, request, response, key -->
+ <g data-s="1"><g class="n"><rect x="60" y="150" width="200" height="110" rx="14"/>
+  <text class="big" x="160" y="192" text-anchor="middle">Your app</text>
+  <text class="sm" x="160" y="214" text-anchor="middle">builds requests, runs tools</text></g></g>
+ <g data-s="5"><text class="t" x="160" y="240" text-anchor="middle" style="font:700 13.5px Inter,sans-serif;fill:#c7ec7f">= the agent loop</text></g>
+ <g data-s="1" class="chip"><rect x="60" y="118" width="84" height="24" rx="12"/><text x="102" y="134" text-anchor="middle">API key</text></g>
+ <g data-s="6" class="chip"><rect x="160" y="118" width="100" height="24" rx="12"/><text x="210" y="134" text-anchor="middle">Agent SDK</text></g>
+
+ <g data-s="1"><g class="n"><rect x="620" y="150" width="240" height="110" rx="14"/>
+  <text class="big" x="740" y="194" text-anchor="middle">Claude</text>
+  <text class="sm" x="740" y="216" text-anchor="middle">reads the request, writes a reply</text>
+  <text class="xs" x="740" y="236" text-anchor="middle">remembers nothing between calls</text></g></g>
+
+ <g data-s="1"><path id="pReq" class="ar" d="M262,180 L614,180" marker-end="url(#ah)"/>
+  <text class="t sm" x="300" y="170">request: everything Claude should see</text></g>
+ <g data-s="1"><path id="pRes" class="ar" d="M618,232 L266,232" marker-end="url(#ah)"/>
+  <text class="t sm" x="470" y="252">response: text…</text></g>
+ <g data-s="4"><text class="t sm" x="470" y="270" style="fill:#c7ec7f">…or tool_use: “run lookup_order”</text></g>
+ <g data-s="5"><text class="t" x="440" y="211" text-anchor="middle" style="font:700 13.5px Inter,sans-serif;fill:#c7ec7f">↻ repeat until stop_reason = end_turn</text></g>
+ <g data-s="3" class="chip"><rect x="736" y="268" width="124" height="24" rx="6"/><text x="798" y="284" text-anchor="middle">+ JSON schema</text></g>
+
+ <!-- step 2/3/4: context window -->
+ <g data-s="2"><g class="n"><rect x="620" y="22" width="240" height="114" rx="12"/>
+  <text class="t" x="634" y="42" style="font:700 14.5px Inter,sans-serif">Context window</text>
+  <text class="xs" x="634" y="58">everything Claude sees in one call (limited)</text></g>
+  <path class="ar" d="M740,136 L740,148" style="stroke-dasharray:3 3"/></g>
+ <g data-s="3" class="chip"><rect x="634" y="66" width="212" height="18" rx="4"/><text x="642" y="79" style="text-anchor:start">system prompt: role + rules</text></g>
+ <g data-s="2" class="chip"><rect x="634" y="88" width="212" height="18" rx="4"/><text x="642" y="101" style="text-anchor:start">conversation so far</text></g>
+ <g data-s="4" class="chip"><rect x="634" y="110" width="212" height="18" rx="4"/><text x="642" y="123" style="text-anchor:start">tool list + tool results</text></g>
+
+ <!-- step 4: tools -->
+ <g data-s="4"><g class="n"><rect x="60" y="330" width="170" height="96" rx="14"/>
+  <text class="big" x="145" y="370" text-anchor="middle">Your tools</text>
+  <text class="sm" x="145" y="392" text-anchor="middle">functions your code runs</text></g>
+  <path id="pTool" class="ar" d="M120,262 L120,326" marker-end="url(#ah)"/>
+  <path id="pBack" class="ar" d="M156,326 L156,264" marker-end="url(#ah)"/>
+  <text class="t xs" x="112" y="282" text-anchor="end">run</text>
+  <text class="t xs" x="164" y="320">result</text></g>
+ <g data-s="6" class="gate"><rect x="96" y="286" width="72" height="22" rx="5"/><text x="132" y="301" text-anchor="middle">HOOK</text></g>
+ <path id="pGate" d="M120,262 L120,284" fill="none"/>
+
+ <!-- step 7: MCP -->
+ <g data-s="7"><g class="n"><rect x="262" y="330" width="170" height="96" rx="14"/>
+  <text class="big" x="347" y="370" text-anchor="middle">MCP server</text>
+  <text class="sm" x="347" y="392" text-anchor="middle">tools any AI app can plug in</text></g>
+  <path id="pMcp" class="ar" d="M236,262 L310,326" marker-end="url(#ah)"/></g>
+
+ <!-- step 8: subagent -->
+ <g data-s="8"><g class="n"><rect x="620" y="330" width="240" height="96" rx="14"/>
+  <text class="big" x="740" y="364" text-anchor="middle">Subagent</text>
+  <text class="sm" x="740" y="386" text-anchor="middle">another Claude, fresh context</text>
+  <text class="xs" x="740" y="406" text-anchor="middle">gets a task, returns a summary</text></g>
+  <path id="pSub" class="ar" d="M262,250 C330,252 380,372 616,372" marker-end="url(#ah)"/>
+  <text class="t xs" x="606" y="404" text-anchor="end">task in, summary out</text></g>
+
+ <circle id="dot" r="7" cx="-20" cy="-20"/>
+</svg>
+  </div></div>
+  <div class="ctl">
+   <button class="btn" id="prev">&larr; Back</button>
+   <span class="stepname" id="stepname" aria-live="polite"></span>
+   <button class="btn go" id="next">Next &rarr;</button>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="learn">
+ <div class="wrap grid2">
+  <div>
+   <div class="kicker" id="kick"></div>
+   <h2 id="stitle"></h2>
+   <p class="one" id="one"></p>
+   <div class="body" id="body"></div>
+   <div class="box exam"><h4>What the exam tests here</h4><p id="exam"></p></div>
+   <details class="box" id="check"><summary id="checkq"></summary><p id="checka"></p></details>
+  </div>
+  <div>
+   <div class="kicker">The same idea in code</div>
+   <pre id="code"></pre>
+   <p class="cap" id="cap"></p>
+   <div class="kicker" style="margin-top:20px">See it in a lab</div>
+   <div class="labs" id="labs"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="scenarios">
+ <div class="wrap">
+  <h2>The six scenarios at a glance</h2>
+  <p class="lead">Each exam sitting picks four of these at random, and every question is set inside one of them. The chips show which fundamentals each scenario leans on: tap one to jump back to that step.</p>
+  <div class="cards" id="cards"></div>
+ </div>
+</section>
+
+<section class="band" id="qa">
+ <div class="wrap">
+  <div class="qhead">
+   <div><h2>Questions with explanations</h2><p class="lead">Pick an answer. You will see why each option is right or wrong, and a link back to the step that explains it. Progress saves on this device.</p></div>
+   <div class="score"><b id="sc">0 / 0</b><span class="lead" id="sct">answered</span><button class="sbtn" id="reset">Reset</button></div>
+  </div>
+  <div class="filters" id="filters" role="group" aria-label="Filter by step"></div>
+  <div class="qs" id="qs"></div>
+  <p class="note">Questions are written for study in the exam's style; they are not real exam questions. Domain weights follow public summaries of the exam guide.</p>
+ </div>
+</section>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DOM={D1:['Agentic architecture','--d1'],D2:['Tools & MCP','--d2'],D3:['Claude Code config','--d3'],D4:['Prompts & structured output','--d4'],D5:['Context & reliability','--d5']};
+const dchip=d=>`<span class="dchip" style="background:var(${DOM[d][1]})">${d} · ${DOM[d][0]}</span>`;
+
+const STEPS=[
+{t:'One request, one reply',short:'One call',d:'D1',path:['pReq','pRes'],
+ one:'Your code sends Claude a request; Claude sends back a reply. That is the whole conversation, and it is all Claude knows.',
+ body:`<ul><li><b>Claude runs at Anthropic.</b> Your app talks to it over the internet through the Messages API.</li>
+<li><b>The API key</b> proves the request is yours and is billed to your account. It lives in an environment variable, never in code or git.</li>
+<li><b>Claude has no memory between calls.</b> Each request stands alone. If Claude should know something, it must be inside the request.</li></ul>`,
+ exam:'Statelessness. Many “why did the agent forget…” questions come down to: that information was not in the request.',
+ q:'You call the API twice. Does the second call know about the first?',a:'No. Each call is independent. To continue a conversation you resend the earlier messages yourself.',
+ lang:'py',code:`import anthropic
+client = anthropic.Anthropic()          # reads ANTHROPIC_API_KEY
+
+reply = client.messages.create(
+    model="claude-opus-5-5",
+    max_tokens=1024,
+    messages=[{"role": "user", "content": "Where is order A-4471?"}],
+)
+print(reply.content[0].text)`,cap:'A single request and its reply. Nothing else is shared between calls.',labs:[[1,'loop.py: the raw API call']]},
+
+{t:'The context window',short:'Context',d:'D5',path:['pReq'],
+ one:'Everything Claude sees in one call (instructions, the conversation, tool results) has to fit in a limited space called the context window.',
+ body:`<ul><li>To “remember”, your code keeps a <b>history list</b> and sends all of it every time.</li>
+<li>The window is big but not endless. Long tool outputs and old turns crowd out what matters, and details in the middle get missed.</li>
+<li>Good systems <b>curate</b> the context: trim tool output to the fields needed, keep key facts (order id, amounts) in a short pinned summary, and start fresh work in a fresh context.</li></ul>`,
+ exam:'Context management. When an agent drifts or forgets facts late in a conversation, the fix is to manage what is in the context, not to add more instructions.',
+ q:'A tool returns 40 fields and Claude needs 5. What happens if you pass all 40 every turn?',a:'They fill the context window and push out what matters. Trim the result to the 5 fields Claude needs.',
+ lang:'py',code:`history = []                              # Claude remembers nothing,
+                                          # so YOU keep the conversation
+history.append({"role": "user", "content": "Hi, I'm Sam"})
+r = client.messages.create(model=M, max_tokens=500, messages=history)
+history.append({"role": "assistant", "content": r.content})
+
+history.append({"role": "user", "content": "What's my name?"})
+r = client.messages.create(model=M, max_tokens=500, messages=history)
+# Works only because the first turn was sent again`,cap:'The history list is the memory. Its size is the context you pay for and that Claude must read.',labs:[[1,'trim_order hook: keeps 5 of 40 fields'],[3,'subagents keep the coordinator lean']]},
+
+{t:'System prompt and structured output',short:'Prompt & shape',d:'D4',path:['pRes'],
+ one:'A system prompt tells Claude its role and rules. A JSON schema makes the reply’s shape guaranteed rather than requested.',
+ body:`<ul><li><b>System prompt:</b> who Claude is, what good output looks like, and what to do when unsure. Clear criteria and an example or two beat vague adjectives.</li>
+<li><b>Structured output:</b> you pass a schema and the reply always matches it, so your code can parse it every time.</li>
+<li>Give Claude an honest way out: an optional field for data that may be missing, an <code>"other"</code> category. Otherwise the schema pressures it to invent.</li></ul>`,
+ exam:'Prompts guide; schemas guarantee. If an answer only says “tell Claude to output JSON”, look for the one that enforces a schema.',
+ q:'The prompt says “return JSON”, and 2% of replies break your parser. What fixes it?',a:'Structured output with a JSON schema, so the shape is enforced rather than asked for.',
+ lang:'py',code:`class Ticket(BaseModel):
+    category: Literal["billing", "shipping", "other"]
+    order_id: str | None          # None is a valid answer
+    urgent: bool
+
+r = client.messages.parse(
+    model=M, max_tokens=500,
+    system="You triage support emails. Use 'other' when unsure.",
+    messages=[{"role": "user", "content": email}],
+    output_format=Ticket,
+)
+r.parsed_output.category          # always one of the three`,cap:'The schema is the contract. The prompt explains how to fill it.',labs:[[6,'schema.py and extract.py'],[5,'review-schema.json']]},
+
+{t:'Tools: Claude asks, your code acts',short:'Tools',d:'D2',path:['pReq','pRes','pTool','pBack'],
+ one:'You describe tools to Claude. When it needs one, it replies with a tool_use request, your code runs the function, and you send the result back.',
+ body:`<ul><li><b>Claude never runs anything itself.</b> It only asks. The function runs on your side, under your control.</li>
+<li>Claude picks a tool by reading its <b>name and description</b>. Say what it does, when to use it, and give an example input.</li>
+<li>When a tool fails, return an error result that says what kind of failure it was and whether retrying could help, so Claude can choose what to do next.</li></ul>`,
+ exam:'Tool design. Wrong-tool problems are usually fixed by clearer, non-overlapping descriptions, and failures by structured error results.',
+ q:'Who runs lookup_order?',a:'Your code. Claude returns a tool_use block asking for it; you run it and return a tool_result.',
+ lang:'py',code:`tools = [{
+    "name": "lookup_order",
+    "description": "Get one order's status by id, e.g. A-4471.",
+    "input_schema": {"type": "object",
+                     "properties": {"order_id": {"type": "string"}},
+                     "required": ["order_id"]},
+}]
+r = client.messages.create(model=M, max_tokens=1024,
+                           tools=tools, messages=history)
+r.stop_reason                     # "tool_use": Claude is asking YOU
+call = next(b for b in r.content if b.type == "tool_use")
+result = lookup_order(**call.input)   # your code runs it`,cap:'The tool definition is just a description. The real function is yours.',labs:[[1,'four support tools'],[4,'MCP ticket tools']]},
+
+{t:'The agent loop',short:'Agent loop',d:'D1',path:['pReq','pRes','pTool','pBack','pReq'],
+ one:'Put step 4 in a loop: call Claude, run whatever tools it asks for, send the results back, and repeat until Claude says it is done. That loop is an agent.',
+ body:`<ul><li>Claude decides the next step each time round. Your code just keeps the loop going.</li>
+<li><b>Stop on <code>stop_reason</code>:</b> <code>"tool_use"</code> means run tools and continue, <code>"end_turn"</code> means finished.</li>
+<li>Every tool_use must get a tool_result, even a failed one, or the conversation breaks.</li></ul>`,
+ exam:'Loop control. Stop on stop_reason, not by searching Claude’s text for “done” or by a fixed number of turns.',
+ q:'How does your loop know Claude is finished?',a:'stop_reason is "end_turn" instead of "tool_use".',
+ lang:'py',code:`while True:
+    r = client.messages.create(model=M, max_tokens=1024,
+                               tools=tools, messages=history)
+    history.append({"role": "assistant", "content": r.content})
+    if r.stop_reason != "tool_use":
+        break                         # "end_turn": done
+
+    results = [{"type": "tool_result", "tool_use_id": b.id,
+                "content": run_tool(b.name, b.input)}
+               for b in r.content if b.type == "tool_use"]
+    history.append({"role": "user", "content": results})`,cap:'Ten lines: the core of every agent in this course.',labs:[[1,'loop.py']]},
+
+{t:'Hooks: rules in code',short:'Hooks',d:'D1',path:['pGate'],blocked:true,
+ one:'The Agent SDK runs the loop for you and lets you attach hooks: your code runs before or after each tool call and can block, change or add to it.',
+ body:`<ul><li><b>Before a tool runs</b> (PreToolUse): check it, and deny it with a reason Claude can act on.</li>
+<li><b>After a tool runs</b> (PostToolUse): trim or rewrite what Claude sees.</li>
+<li>A prompt rule is followed almost always. A hook is followed every time. Money, safety and compliance rules belong in hooks.</li></ul>`,
+ exam:'The single most common pattern: when a rule must hold 100% of the time, enforce it in code (hook or tool), not in the prompt.',
+ q:'The prompt says “never refund over $500”, yet 1 conversation in 200 does. What fixes it?',a:'A PreToolUse hook that denies process_refund above $500 and tells Claude to escalate. Code holds every time.',
+ lang:'py',code:`async def refund_gate(input_data, tool_use_id, context):
+    if input_data["tool_input"]["amount"] > 500:
+        return {"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason":
+                "Over $500: use escalate_to_human."}}
+    return {}                           # no objection
+
+options = ClaudeAgentOptions(hooks={"PreToolUse": [
+    HookMatcher(matcher="mcp__support__process_refund",
+                hooks=[refund_gate])]})`,cap:'The red HOOK in the picture: the call stops there, and Claude is told why.',labs:[[1,'refund_gate, trim_order'],[2,'Prettier hook in settings.json']]},
+
+{t:'MCP: tools as plug-ins',short:'MCP',d:'D2',path:['pMcp','-pMcp'],
+ one:'The Model Context Protocol packages tools in a separate server, so any AI app (Claude Code, the Agent SDK, Claude Desktop) can plug them in without new code.',
+ body:`<ul><li>Write the server once; every MCP client can list and call its tools.</li>
+<li>Besides tools, a server can offer <b>resources</b> (read-only data such as a schema or a doc) and <b>prompts</b>.</li>
+<li>For a team, register the server in a project <code>.mcp.json</code> committed to git, and reference secrets as <code>\${TOKEN}</code> so each person’s own token is used.</li></ul>`,
+ exam:'Where MCP config lives (project vs user scope), keeping secrets out of it, and writing descriptions good enough that Claude picks the right tool.',
+ q:'Your team wants everyone’s Claude Code to use the same ticket tools. Where does the config go?',a:'A project .mcp.json committed to the repo, with the token written as ${TICKETS_TOKEN}.',
+ lang:'py',code:`from mcp.server.mcpserver import MCPServer
+mcp = MCPServer("tickets")
+
+@mcp.tool()
+def get_ticket(ticket_id: str) -> dict:
+    """Fetch one ticket by id, e.g. T-102."""
+    return api.get(ticket_id)
+
+mcp.run()     # any MCP client can now use get_ticket`,cap:'The docstring becomes the description Claude reads.',labs:[[4,'tickets_server.py and .mcp.json']]},
+
+{t:'Subagents: split the work',short:'Subagents',d:'D1',path:['pSub','-pSub'],
+ one:'A coordinator agent hands a focused task to a subagent. The subagent works in its own fresh context and returns only a summary.',
+ body:`<ul><li>The coordinator’s context stays small, because it gets the summary rather than every page the subagent read.</li>
+<li>Independent subagents can run <b>in parallel</b>.</li>
+<li>A subagent does <b>not</b> see the coordinator’s conversation. Everything it needs (goal, scope, date range, format) must be in the task you give it.</li></ul>`,
+ exam:'Context passing and decomposition: put full requirements in each task, split broadly enough to cover the question, and keep sources attached to findings.',
+ q:'A subagent’s report ignores the date range the user asked for. Why?',a:'It never saw the user’s message. The coordinator has to include the date range in the task.',
+ lang:'py',code:`options = ClaudeAgentOptions(
+    allowed_tools=["Agent", "Read"],     # Agent = start a subagent
+    agents={"web_search": AgentDefinition(
+        description="Searches the web for ONE sub-question.",
+        prompt="Return findings with source URLs and dates.",
+        tools=["WebSearch", "WebFetch"])},
+)`,cap:'Each subagent gets its own instructions and only the tools it needs.',labs:[[3,'coordinator.py']]},
+
+{t:'Claude Code: the agent, ready-made',short:'Claude Code',d:'D3',path:['pReq','pRes','pTool','pBack'],
+ one:'Claude Code is this whole left side already built: the loop, file and shell tools, hooks and MCP. You steer it with files in your repo.',
+ body:`<ul><li><b>CLAUDE.md</b>: instructions loaded every session. Project file for team rules (committed); <code>~/.claude/CLAUDE.md</code> for personal ones.</li>
+<li><b>.claude/settings.json</b>: permissions and hooks. <b>.claude/skills/</b>: reusable tasks you start with <code>/name</code>. <b>.mcp.json</b>: MCP servers.</li>
+<li><b>Plan mode</b> explores and proposes before editing (use it for big changes). <b><code>claude -p</code></b> runs once without a person: that is how it runs in CI.</li></ul>`,
+ exam:'Which file a setting belongs in, plan mode vs direct edits, and non-interactive runs in CI with JSON output.',
+ q:'Where do team coding rules go so every teammate’s Claude Code follows them?',a:'The project’s CLAUDE.md (or .claude/rules/), committed to git.',
+ lang:'sh',code:`CLAUDE.md                    # team instructions, every session
+.claude/settings.json        # permissions + hooks
+.claude/skills/x/SKILL.md    # a reusable task: /x
+.mcp.json                    # MCP servers for this repo
+
+claude                       # interactive, in your terminal
+claude --permission-mode plan   # explore and plan first
+claude -p "Review this diff" --output-format json   # CI`,cap:'Configuration is files in the repo, so the whole team gets the same setup.',labs:[[2,'CLAUDE.md, rules, skills'],[5,'claude -p in GitHub Actions']]}
+];
+
+const SCN=[
+{n:1,t:'Customer support resolution agent',what:'An agent that looks up customers and orders, issues refunds and hands off to people.',uses:[4,5,6,2],dom:['D1','D2','D5'],tests:['Business rules in hooks, not the prompt','Structured hand-off when escalating','Tool errors Claude can act on']},
+{n:2,t:'Code generation with Claude Code',what:'A team configures Claude Code to write and change code in their repo.',uses:[9,2,6],dom:['D3','D5'],tests:['Which CLAUDE.md or rules file a setting goes in','Plan mode for big changes','Skills that run in their own context']},
+{n:3,t:'Multi-agent research system',what:'A coordinator splits a research question across subagents and merges cited findings.',uses:[8,5,2],dom:['D1','D5'],tests:['Full requirements in each subagent task','Broad enough decomposition','Failures reported, sources kept']},
+{n:4,t:'Developer productivity with Claude',what:'Developers explore an unfamiliar codebase with built-in tools and a team MCP server.',uses:[4,7,9],dom:['D2','D3'],tests:['Right built-in tool (Grep vs Read vs Glob)','MCP scope and secrets','Descriptions that steer tool choice']},
+{n:5,t:'Claude Code for continuous integration',what:'Claude reviews every pull request in GitHub Actions and posts structured findings.',uses:[9,3],dom:['D3','D4'],tests:['claude -p with JSON output','Explicit review criteria to cut noise','Splitting very large PRs']},
+{n:6,t:'Structured data extraction',what:'Invoices become validated JSON at volume, with retries and overnight batches.',uses:[3,2],dom:['D4','D5'],tests:['Optional fields instead of invented values','Validate, then retry with the error','Batch API for non-urgent volume']}
+];
+
+// q: step, stem, options [text, why], a = right index
+const QS=[
+[1,'Your app asks Claude a question, then sends a follow-up: “and the second one?” Claude answers as if it never saw the first. Why?',[
+ ['Claude’s memory of the session timed out.','There is no session memory to time out; every call is independent.'],
+ ['The follow-up request did not include the earlier messages.','Right. The API is stateless, so the conversation is something your code resends each time.'],
+ ['The request needs a session ID.','The Messages API has no session IDs; context travels inside the request.'],
+ ['Temperature was set too high.','Randomness changes wording, not whether earlier turns are visible.']],1],
+[2,'A support agent works well for five turns, then starts forgetting the customer’s order number. Most likely cause and fix?',[
+ ['Long tool results are filling the context; trim them and keep key facts in a short pinned summary.','Right. The facts are being crowded out, so manage what is in the context.'],
+ ['The model is too small; switch to a bigger one.','Avoids the cause. A bigger window fills up the same way.'],
+ ['Add “remember the order number” to the system prompt.','An instruction does not make room; the number is still buried in noise.'],
+ ['Lower max_tokens.','max_tokens limits the reply, not what Claude reads.']],0],
+[3,'Your pipeline asks for JSON in the prompt, and about 1 reply in 50 will not parse. What is the most reliable fix?',[
+ ['Write “ONLY output valid JSON” in capitals.','Still a request; it reduces failures but cannot guarantee them away.'],
+ ['Retry whenever parsing fails.','Treats the symptom and adds cost and delay.'],
+ ['Use structured output with a JSON schema.','Right. The shape is enforced, so every reply parses.'],
+ ['Extract the JSON with a regular expression.','Fragile, and does not fix replies that are not valid JSON.']],2],
+[3,'Some invoices have no PO number. The schema marks po_number as required, and Claude returns invented numbers. Fix?',[
+ ['Tell Claude never to make up values.','The schema still demands a value, so the pressure to invent remains.'],
+ ['Check PO numbers with a format regex.','An invented number can match the format.'],
+ ['Lower the temperature.','Does not remove the requirement to fill the field.'],
+ ['Make po_number optional (nullable) so “not present” is a valid answer.','Right. Give the model an honest way to say the data is missing.']],3],
+[4,'Who actually runs a tool such as lookup_order?',[
+ ['Claude, on Anthropic’s servers.','Claude only asks; it cannot reach your systems.'],
+ ['Your code. Claude returns a tool_use block asking for it.','Right. You run the function and return a tool_result.'],
+ ['The MCP protocol, automatically.','MCP is one way to package tools, but a client and server you run still execute them.'],
+ ['Whoever owns the API key.','The key is for billing and identity, not execution.']],1],
+[4,'Claude keeps calling search_tickets when it should call get_ticket. What should you fix first?',[
+ ['Delete search_tickets.','Loses a useful tool instead of fixing the confusion.'],
+ ['Add example conversations to the prompt.','Can help, but the confusion comes from the tool descriptions themselves.'],
+ ['Force that specific tool on every call.','Fixes one call and breaks every case where search was right.'],
+ ['Rewrite both descriptions: what each does, when to use it, an example input.','Right. Claude chooses from the descriptions, so make them clear and distinct.']],3],
+[5,'How should an agent loop decide it is finished?',[
+ ['After a fixed ten iterations.','Cuts long tasks short and wastes calls on short ones.'],
+ ['When Claude’s text contains the word “DONE”.','Parsing text is fragile; Claude may phrase it differently.'],
+ ['When stop_reason is "end_turn" rather than "tool_use".','Right. The API tells you directly.'],
+ ['When a tool returns an empty result.','An empty result is information, not a finish signal.']],2],
+[5,'A tool call fails because the order service timed out. What should your code send back to Claude?',[
+ ['Nothing; skip to the next turn.','Every tool_use needs a matching tool_result, or the request is invalid.'],
+ ['A tool_result with is_error set and a structured reason (timeout, retryable).','Right. Claude can then retry, try another route or tell the user.'],
+ ['An empty successful result.','Claude would conclude the order does not exist.'],
+ ['Raise an exception and end the conversation.','Throws away a recoverable situation.']],1],
+[6,'Policy says refunds over $500 need a person. The prompt says so, yet 1 conversation in 200 refunds $600. Best fix?',[
+ ['Repeat the rule at the end of the prompt.','Raises compliance a little; still not every time.'],
+ ['Ask Claude to double-check before refunding.','Still relies on the model following an instruction.'],
+ ['Fine-tune the model on refund cases.','Expensive and still probabilistic.'],
+ ['A PreToolUse hook that denies process_refund above $500 and says to escalate.','Right. Code enforces the rule every time and tells Claude what to do instead.']],3],
+[6,'A tool returns 40 fields and the agent needs 5. Where is the cleanest place to trim?',[
+ ['A PostToolUse hook (or the tool itself) that returns only the 5 fields.','Right. Claude never sees the noise, so it cannot crowd the context.'],
+ ['Tell Claude to ignore the other fields.','The fields still take up context on every turn.'],
+ ['Use a model with a bigger context window.','Postpones the problem and costs more.'],
+ ['Summarise the whole conversation every turn.','Heavy-handed, and summaries can lose exact values.']],0],
+[7,'Your team wants every developer’s Claude Code to use the same internal ticket MCP server. Where does the config go?',[
+ ['Each person’s user-level config.','Personal; new teammates would not get it.'],
+ ['CLAUDE.md, describing the server.','Instructions do not connect a server.'],
+ ['A project .mcp.json committed to the repo, with the token written as ${TICKETS_TOKEN}.','Right. Shared config, personal secret.'],
+ ['A project .mcp.json with the token pasted in.','Shared, but it leaks a secret into git.']],2],
+[7,'What does MCP standardise?',[
+ ['How tools, resources and prompts are offered to AI apps, so one server works with many clients.','Right. It is a plug standard between AI apps and tools.'],
+ ['How models are trained.','Unrelated to training.'],
+ ['How Claude stores long-term memory.','MCP does not give Claude memory.'],
+ ['The JSON schema language.','It uses JSON Schema for inputs but does not define it.']],0],
+[8,'A research subagent’s report ignores the date range the user asked for. Why?',[
+ ['Subagents share the coordinator’s context and got confused.','They do not share it; each starts fresh.'],
+ ['The subagent used a weaker model.','The missing detail was never given to it.'],
+ ['WebSearch ignores dates.','Searches can be scoped; the agent just was not told to.'],
+ ['The subagent starts with a fresh context, and the coordinator left the date range out of the task.','Right. Put every requirement in the task you hand over.']],3],
+[8,'Why use subagents at all?',[
+ ['They are cheaper per token.','Price per token does not change.'],
+ ['Each works in a fresh, focused context and returns a summary, keeping the coordinator lean; independent ones can run in parallel.','Right. Context isolation and parallelism.'],
+ ['They remember more than the main agent.','They remember less: only their task.'],
+ ['Tool use requires them.','A single agent can use tools.']],1],
+[9,'Where do team coding conventions go so every teammate’s Claude Code follows them?',[
+ ['The project CLAUDE.md (or .claude/rules/), committed to git.','Right. Loaded for everyone who works in the repo.'],
+ ['~/.claude/CLAUDE.md on each machine.','Personal: only applies to you.'],
+ ['Paste them at the start of each session.','Easy to forget and lost after the session.'],
+ ['A skill.','Skills run on demand; conventions should always apply.']],0],
+[9,'How do you run Claude Code inside a CI pipeline?',[
+ ['Start claude interactively in the runner.','No one is there to answer prompts.'],
+ ['Use plan mode.','Plan mode proposes and waits for approval.'],
+ ['claude -p "…" with --output-format json (and --json-schema for a fixed shape).','Right. Non-interactive, machine-readable output.'],
+ ['Put the API key in CLAUDE.md.','Never put secrets in files; use a CI secret.']],2],
+[9,'Before a large multi-file refactor in Claude Code, what should you do first?',[
+ ['Turn off permission prompts.','Speeds things up but removes your checkpoints.'],
+ ['Run /compact.','Frees context but does not plan the work.'],
+ ['Write every instruction into one very long prompt.','Hard to review; still edits before agreeing a plan.'],
+ ['Use plan mode to explore the code and agree a plan before any edits.','Right. Explore and plan first when the change is wide.']],3]
+];
+
+let cur=1,timer=null;
+const seen=new Set(JSON.parse(localStorage.getItem('cca-fund-seen')||'[]'));
+let ans=JSON.parse(localStorage.getItem('cca-fund-quiz')||'{}');
+let filt=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function stepsNav(){
+ $('steps').innerHTML=STEPS.map((s,i)=>`<button class="pill${seen.has(i+1)?' seen':''}" ${i+1===cur?'aria-current="step"':''} data-i="${i+1}"><b>${i+1}</b><span>${esc(s.short)}</span></button>`).join('');
+}
+$('steps').onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)};
+
+function hl(lang,src){
+ return src.split('\n').map(line=>{
+  let out='',rest=line,cm='';
+  const ci=lang==='sh'?line.indexOf('#'):findComment(line);
+  if(ci>=0){rest=line.slice(0,ci);cm=line.slice(ci)}
+  if(lang==='py'){
+   out=esc(rest).replace(/(&quot;[^&]*?&quot;|"[^"]*"|'[^']*')|\b(import|from|def|async|await|return|if|for|in|while|break|class|None|True|False|not)\b|\b(\d+)\b/g,(m,s,k,n)=>s?`<span class="cs">${s}</span>`:k?`<span class="ck">${k}</span>`:`<span class="cn">${n}</span>`);
+  } else out=esc(rest).replace(/(&quot;[^&]*?&quot;|"[^"]*")|(^claude\b|\s--?[\w-]+)/g,(m,s,f)=>s?`<span class="cs">${s}</span>`:`<span class="ck">${f}</span>`);
+  return out+(cm?`<span class="cc">${esc(cm)}</span>`:'');
+ }).join('\n');
+}
+function findComment(l){let q=null;for(let i=0;i<l.length;i++){const c=l[i];if(q){if(c===q)q=null}else if(c==='"'||c==="'")q=c;else if(c==='#')return i}return -1}
+
+function diagram(){
+ document.querySelectorAll('#dia [data-s]').forEach(el=>{
+  const s=+el.dataset.s;el.classList.toggle('hide',s>cur);el.classList.toggle('new',s===cur);el.classList.toggle('old',s<cur);
+ });
+ animate();
+}
+function animate(){
+ cancelAnimationFrame(timer);const dot=$('dot'),st=STEPS[cur-1];
+ dot.classList.toggle('blocked',false);
+ if(reduce){dot.setAttribute('cx',-20);return}
+ const seq=st.path.map(id=>({p:$(id.replace('-','')),rev:id[0]==='-'}));
+ let k=0,t0=null;const dur=1100,pause=350;
+ function frame(ts){
+  if(t0===null)t0=ts;
+  const {p,rev}=seq[k],L=p.getTotalLength(),e=ts-t0;
+  const f=Math.min(e/dur,1),pt=p.getPointAtLength((rev?1-f:f)*L);
+  dot.setAttribute('cx',pt.x);dot.setAttribute('cy',pt.y);
+  if(st.blocked&&f===1)dot.classList.add('blocked');
+  if(e>dur+pause){k++;t0=ts;if(k>=seq.length){k=0;dot.classList.remove('blocked')}}
+  timer=requestAnimationFrame(frame);
+ }
+ timer=requestAnimationFrame(frame);
+}
+
+function detail(){
+ const s=STEPS[cur-1];
+ $('kick').innerHTML=`Step ${cur} of ${STEPS.length} &nbsp;${dchip(s.d)}`;
+ $('stitle').textContent=s.t;$('one').textContent=s.one;$('body').innerHTML=s.body;$('exam').textContent=s.exam;
+ $('checkq').textContent='Check yourself: '+s.q;$('checka').textContent=s.a;$('check').open=false;
+ $('code').innerHTML=hl(s.lang,s.code);$('cap').textContent=s.cap;
+ $('labs').innerHTML=s.labs.map(([n,w])=>`<a class="lab" href="index.html#s${n}">Lab ${n}: ${esc(w)} &rarr;</a>`).join('');
+ $('stepname').textContent=`${cur}. ${s.t}`;
+ $('prev').disabled=cur===1;$('next').textContent=cur===STEPS.length?'Scenarios ↓':'Next →';
+}
+function go(n){cur=Math.max(1,Math.min(STEPS.length,n));seen.add(cur);localStorage.setItem('cca-fund-seen',JSON.stringify([...seen]));if(!location.hash||/^#f\d$/.test(location.hash))history.replaceState(null,'','#f'+cur);stepsNav();diagram();detail()}
+$('prev').onclick=()=>go(cur-1);
+$('next').onclick=()=>cur===STEPS.length?$('scenarios').scrollIntoView({behavior:'smooth'}):go(cur+1);
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const r=$('top').getBoundingClientRect();if(r.bottom<80)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+function jump(n){go(n);$('top').scrollIntoView({behavior:'smooth'})}
+
+function cards(){
+ $('cards').innerHTML=SCN.map(s=>`<article class="sc">
+  <h3><span class="num">${s.n}</span>${esc(s.t)}</h3>
+  <p>${esc(s.what)}</p>
+  <div><div class="lbl">Built from</div><div class="uses">${s.uses.map(u=>`<button class="use" data-j="${u}">${u}. ${esc(STEPS[u-1].short)}</button>`).join('')}</div></div>
+  <div><div class="lbl">Exam focus</div><ul>${s.tests.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+  <div>${s.dom.map(dchip).join('')}</div>
+  <a class="lab open" href="index.html#s${s.n}">Open lab ${s.n} &rarr;</a>
+ </article>`).join('');
+}
+$('cards').onclick=e=>{const b=e.target.closest('[data-j]');if(b)jump(+b.dataset.j)};
+
+function filters(){
+ const used=[...new Set(QS.map(q=>q[0]))];
+ $('filters').innerHTML=`<button class="f" aria-pressed="${filt===0}" data-f="0">All ${QS.length}</button>`+used.map(n=>`<button class="f" aria-pressed="${filt===n}" data-f="${n}">${n}. ${esc(STEPS[n-1].short)}</button>`).join('');
+}
+$('filters').onclick=e=>{const b=e.target.closest('[data-f]');if(b){filt=+b.dataset.f;filters();quiz()}};
+function quiz(){
+ const L='ABCD';
+ $('qs').innerHTML=QS.map((q,i)=>{
+  if(filt&&q[0]!==filt)return '';
+  const pick=ans[i],done=pick!==undefined;
+  return `<article class="q" data-q="${i}">
+   <div class="meta">Question ${i+1} · step ${q[0]}: ${esc(STEPS[q[0]-1].short)}</div>
+   <div class="stem">${esc(q[1])}</div>
+   <div class="opts">${q[2].map((o,j)=>{
+     const cls=done?(j===q[3]?'right':j===pick?'wrong':''):'';
+     const show=done&&(j===q[3]||j===pick);
+     return `<button class="opt ${cls}" data-o="${j}" ${done?'disabled':''}><span class="l">${L[j]}</span><span>${esc(o[0])}${show?`<span class="why">${esc(o[1])}</span>`:''}</span></button>`}).join('')}</div>
+   ${done?`<div class="verdict ${pick===q[3]?'ok':'no'}">${pick===q[3]?'Correct.':'Not quite. The right answer is '+L[q[3]]+'.'}</div>
+   <details style="margin-top:8px"><summary style="cursor:pointer;font-size:14.5px;color:var(--mute)">Why the other options are wrong</summary><ul style="margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--mute)">${q[2].map((o,j)=>j===q[3]||j===pick?'':`<li><b>${L[j]}.</b> ${esc(o[1])}</li>`).join('')}</ul></details>
+   <button class="rev" data-j="${q[0]}">Review step ${q[0]}: ${esc(STEPS[q[0]-1].t)} &uarr;</button>`:''}
+  </article>`}).join('');
+ const n=Object.keys(ans).length,c=Object.entries(ans).filter(([i,p])=>QS[i][3]===p).length;
+ $('sc').textContent=`${c} / ${n}`;$('sct').textContent=n===QS.length?'all answered':`correct · ${QS.length-n} to go`;
+}
+$('qs').onclick=e=>{
+ const r=e.target.closest('.rev');if(r){jump(+r.dataset.j);return}
+ const o=e.target.closest('.opt');if(!o||o.disabled)return;
+ const i=+o.closest('[data-q]').dataset.q;ans[i]=+o.dataset.o;localStorage.setItem('cca-fund-quiz',JSON.stringify(ans));quiz();
+};
+$('reset').onclick=()=>{ans={};localStorage.removeItem('cca-fund-quiz');quiz()};
+
+const m=(location.hash||'').match(/^#f(\d)$/);
+stepsNav();cards();filters();quiz();go(m?+m[1]:1);
+</script>
+</body>
+</html>

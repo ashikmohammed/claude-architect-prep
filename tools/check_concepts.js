@@ -1,6 +1,6 @@
 // Every practice and mock question must map to exactly one concept card in its scenario.
 global.window = {}; global.document = { addEventListener() {} };
-require('../practice/questions.js'); require('../mock/questions.js'); require('../concepts/cards.js');
+require('../practice/questions.js'); require('../mock/questions.js'); require('../mock/final.js'); require('../concepts/cards.js');
 const C = window.Concepts.cards, bad = [];
 const check = (n, ts, where) => {
   const hits = (C[n] || []).filter(c => c.ts.includes(ts));
@@ -8,6 +8,7 @@ const check = (n, ts, where) => {
 };
 window.PS.forEach(s => s.qs.forEach((q, i) => check(s.n, q[0], `practice ${s.n}${s.set} Q${i + 1}`)));
 for (const n in window.MOCK.q) window.MOCK.q[n].forEach((q, i) => check(+n, q[0], `mock S${n} Q${i + 1}`));
+for (const n in window.FINAL.q) window.FINAL.q[n].forEach((q, i) => check(+n, q[0], `final S${n} Q${i + 1}`));
 const SCN = []; window.SCN = SCN;
 for (const d of require('fs').readdirSync(__dirname + '/../scenarios').filter(d => /^\d\d-/.test(d)).sort()) require('../scenarios/' + d + '/scenario.js');
 SCN.forEach(s => s.quiz.forEach((q, i) => { const id = window.Concepts.lab[s.n][i]; if (!C[s.n].some(c => c.id === id)) bad.push(`lab ${s.n} Q${i + 1}: no card ${id}`); }));
@@ -16,5 +17,5 @@ for (const n in C) C[n].forEach(c => {
   if (!used) bad.push(`card ${n}:${c.id} is not tested by any question`);
 });
 const total = Object.values(C).reduce((a, x) => a + x.length, 0);
-console.log(bad.length ? bad.join('\n') : `All 186 practice and mock questions and ${SCN.reduce((a, s) => a + s.quiz.length, 0)} lab questions map to one of ${total} concept cards; every card is tested`);
+console.log(bad.length ? bad.join('\n') : `All 246 practice, mock and final-check questions and ${SCN.reduce((a, s) => a + s.quiz.length, 0)} lab questions map to one of ${total} concept cards; every card is tested`);
 process.exit(bad.length ? 1 : 0);

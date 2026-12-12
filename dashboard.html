@@ -119,6 +119,38 @@ details.tbl td{padding:4px 6px;border-bottom:1px solid var(--line);font-variant-
 .steps b{font-family:"Inter Tight",Inter,sans-serif}
 .steps p{margin:2px 0 6px;color:var(--mute);font-size:14.5px}
 footer{color:var(--mute);font-size:14px}
+/* pass chance */
+.chance{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(18px,3vw,36px);align-items:start;margin-top:18px}
+@media(max-width:900px){.chance{grid-template-columns:1fr}}
+.hero{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.hero .num{font:700 clamp(56px,8vw,88px)/1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.gauge{position:relative;height:16px;border-radius:5px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin:18px 0 6px}
+.gauge i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--top)}
+.gauge .tgt{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--coral)}
+.gauge-l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute)}
+.lift{display:grid;gap:8px;margin-top:8px}
+.lift .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:10px;background:var(--card);font-size:14.5px}
+.lift .row b{font-family:"Inter Tight",Inter,sans-serif}
+.lift .gain{font:700 16px "Inter Tight",Inter,sans-serif;color:var(--ok);font-variant-numeric:tabular-nums;white-space:nowrap}
+.how{font-size:14px;color:var(--mute)}.how summary{cursor:pointer;font-weight:600;min-height:32px}
+.how ul{margin:6px 0;padding-left:18px}.how li{margin-bottom:4px}
+/* plan */
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+@media(max-width:1000px){.days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.days{grid-template-columns:1fr}}
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.day[data-today]{border:2px solid var(--coral)}
+.day.done{background:color-mix(in srgb,var(--ok) 6%,var(--card))}
+.day .dh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.day .dh b{font:700 15px "Inter Tight",Inter,sans-serif}
+.day .dh small{font-size:12.5px;color:var(--mute);white-space:nowrap}
+.day h3{font-size:16.5px;margin:0}
+.task{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start;font-size:14px;line-height:1.4}
+.task input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--top)}
+.task a{text-decoration-color:var(--line)}
+.task .auto{font-size:12px;color:var(--ok)}
+.task.checked span{color:var(--mute)}
+.dbar{height:5px;border-radius:3px;background:var(--panel);overflow:hidden;margin-top:auto}.dbar i{display:block;height:100%;background:var(--ok)}
 </style>
 </head>
 <body>
@@ -131,6 +163,24 @@ footer{color:var(--mute);font-size:14px}
   <div class="save" data-save-state></div>
  </div>
 </header>
+
+<section class="band" id="chance">
+ <div class="wrap">
+  <h2>Estimated chance of passing</h2>
+  <p class="lead">A model built from your own first-time answers on exam-style questions, not a promise. It updates as you practise. Your target is the coral line: 90% by Saturday 19 December.</p>
+  <div class="chance">
+   <div class="panel" id="pc"></div>
+   <div><h3 style="font-size:19px;margin-bottom:4px">What would raise it most</h3><p class="lead" style="font-size:14.5px;margin-bottom:4px">The gain if you lifted one domain by 10 points, with everything else unchanged.</p><div class="lift" id="lift"></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="plan">
+ <div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end"><div><h2>Your plan to 19 December</h2><p class="lead" style="margin:0">About two hours a day. Ticks appear by themselves when your saved answers show a task is done; tick the rest yourself.</p></div><div class="lead" id="countdown" style="font-weight:600;margin:0"></div></div>
+  <div class="days" id="days"></div>
+ </div>
+</section>
 
 <section class="band" id="domains">
  <div class="wrap">
@@ -166,12 +216,13 @@ footer{color:var(--mute);font-size:14px}
  </div>
 </section>
 
-<footer class="band alt"><div class="wrap">Progress is saved in this browser and, when you are signed in to Claude, to your private copy of this app. Questions answered more than once (in repeat mock attempts) count each time. In-progress mock attempts are not counted until you submit.</div></footer>
+<footer class="band"><div class="wrap">Progress is saved in this browser and, when you are signed in to Claude, to your private copy of this app. Questions answered more than once (in repeat mock attempts) count each time. In-progress mock attempts are not counted until you submit.</div></footer>
 
 <script src="progress.js"></script>
 <script src="fundamentals/questions.js"></script>
 <script src="practice/questions.js"></script>
 <script src="mock/questions.js"></script>
+<script src="mock/final.js"></script>
 <script src="concepts/cards.js"></script>
 <script src="scenarios/01-customer-support-agent/scenario.js"></script>
 <script src="scenarios/02-code-generation-claude-code/scenario.js"></script>
@@ -187,7 +238,7 @@ const pc=(c,n)=>n?Math.round(c/n*100):null;
 const DOM={1:['Agentic architecture & orchestration',27],2:['Tool design & MCP integration',18],3:['Claude Code configuration & workflows',20],4:['Prompt engineering & structured output',20],5:['Context management & reliability',15]};
 const NAMES={1:'Customer support',2:'Code generation',3:'Multi-agent research',4:'Developer productivity',5:'Claude Code in CI',6:'Structured extraction'};
 const FSTEP_DOM={1:1,2:5,3:4,4:2,5:1,6:1,7:2,8:1,9:3};
-const FQS=window.FQS||[],PS=window.PS||[],MOCK=window.MOCK||{q:{}},C=window.Concepts;
+const FQS=window.FQS||[],PS=window.PS||[],MOCK=window.MOCK||{q:{}},FINAL=window.FINAL||{q:{}},C=window.Concepts;
 const LABS=(window.SCN||[]).slice().sort((a,b)=>a.n-b.n);
 const cardDom=c=>+String(c.ts[0])[0];
 const cardBy=(n,id)=>(C.cards[n]||[]).find(c=>c.id===id);
@@ -201,10 +252,12 @@ const SETS=PS.map(s=>({n:s.n,set:s.set,key:`cca-ps-${s.n}${s.set}`,qs:s.qs.map((
 })}));
 const isRight=(right,a)=>Array.isArray(a)&&a.length===right.length&&right.every(r=>a.includes(r));
 
-const KEYS=['cca-fund-quiz','cca-mock-hist',...LABS.map(s=>`cca-s${s.n}-quiz`),...SETS.map(s=>s.key)];
-const store={};KEYS.forEach(k=>store[k]=Progress.get(k,k==='cca-mock-hist'?[]:{}));
+const ARR=new Set(['cca-mock-hist','cca-plan','cca-fund-seen']),MERGED=new Set(['cca-mock-hist','cca-fund-seen']);
+const KEYS=['cca-fund-quiz','cca-fund-seen','cca-plan','cca-mock-hist',...LABS.map(s=>`cca-s${s.n}-quiz`),...SETS.map(s=>s.key)];
+const store={};KEYS.forEach(k=>store[k]=Progress.get(k,ARR.has(k)?[]:{}));
 
-/* One record per scored answer: {src, n (scenario or 0), d (domain), card ('n:id' or ''), ok} */
+/* One record per scored answer: {src, n (scenario or 0), d (domain), card ('n:id' or ''), ok, first}.
+   first = the first time you met this question (repeat mock attempts are not first). */
 function collect(){
  const R=[];
  const fq=store['cca-fund-quiz']||{};
@@ -212,9 +265,11 @@ function collect(){
  LABS.forEach(s=>{const A=store[`cca-s${s.n}-quiz`]||{};Object.entries(A).forEach(([i,p])=>{const q=s.quiz[i];if(!q||p==null)return;
   const id=(C.lab[s.n]||[])[i],c=cardBy(s.n,id);R.push({src:'lab',n:s.n,d:c?cardDom(c):0,card:c?`${s.n}:${id}`:'',ok:p===q.a})})});
  SETS.forEach(s=>{const A=store[s.key]||{};Object.entries(A).forEach(([i,a])=>{const q=s.qs[i];if(!q||!a||!a.length)return;
-  const c=C.forQuestion(s.n,q.ts);R.push({src:'ps'+s.set,n:s.n,d:+q.ts[0],card:c?`${s.n}:${c.id}`:'',ok:isRight(q.right,a)})})});
- (store['cca-mock-hist']||[]).forEach(h=>(h.r||[]).forEach(([n,i,ok])=>{const raw=(MOCK.q[n]||[])[i];if(!raw)return;
-  const c=C.forQuestion(n,raw[0]);R.push({src:'mock',n,d:+raw[0][0],card:c?`${n}:${c.id}`:'',ok:!!ok})}));
+  const c=C.forQuestion(s.n,q.ts);R.push({src:'ps'+s.set,n:s.n,d:+q.ts[0],card:c?`${s.n}:${c.id}`:'',ok:isRight(q.right,a),first:true})})});
+ const met=new Set();
+ (store['cca-mock-hist']||[]).slice().sort((a,b)=>a.id-b.id).forEach(h=>(h.r||[]).forEach(([n,i,ok,f])=>{const raw=((f?FINAL:MOCK).q[n]||[])[i];if(!raw)return;
+  const id=`${f?'F':'M'}${n}.${i}`,first=!met.has(id);met.add(id);
+  const c=C.forQuestion(n,raw[0]);R.push({src:f?'final':'mock',n,d:+raw[0][0],card:c?`${n}:${c.id}`:'',ok:!!ok,first})}));
  return R;
 }
 const tally=rs=>{const c=rs.filter(r=>r.ok).length;return {n:rs.length,c,p:pc(c,rs.length)}};
@@ -236,14 +291,14 @@ function render(){
 
  /* ---- domain bars, priority order ---- */
  const order=doms.slice().sort((a,b)=>b.prio-a.prio||a.d-b.d);
- $('doms').innerHTML=order.map(x=>{const srcs=['fund','lab','ps','mock'].map(s=>{const t=tally(R.filter(r=>r.d===x.d&&r.src.startsWith(s)));return t.n?`${{fund:'Fundamentals',lab:'Labs',ps:'Practice sets',mock:'Mock'}[s]} ${t.c}/${t.n}`:''}).filter(Boolean).join(' · ');
+ $('doms').innerHTML=order.map(x=>{const srcs=['fund','lab','ps','mock','final'].map(s=>{const t=tally(R.filter(r=>r.d===x.d&&r.src.startsWith(s)));return t.n?`${{fund:'Fundamentals',lab:'Labs',ps:'Practice sets',mock:'Mock',final:'Final check'}[s]} ${t.c}/${t.n}`:''}).filter(Boolean).join(' · ');
   return `<div class="dom"><div class="name"><i style="background:var(--d${x.d})"></i><span>D${x.d} ${esc(DOM[x.d][0])} <small>· ${DOM[x.d][1]}%</small></span></div>
   <div class="bar" role="img" aria-label="D${x.d}: ${x.p==null?'no answers':x.p+' percent correct'}"><i style="width:${x.p||0}%;background:var(--d${x.d})"></i><span class="pass" style="left:72%"></span></div>
   <div class="pct">${x.p==null?'–':x.p+'%'}</div>
   <div class="meta">${verdict(x.p)}<span>${x.n?`${x.c} of ${x.n} correct`:''}</span><span>${srcs}</span></div></div>`}).join('');
 
  /* ---- scenario × source heatmap ---- */
- const cols=[['lab','Lab',n=>`index.html#s${n}`],['psA','Set A',n=>`practice.html#${n}A`],['psB','Set B',n=>`practice.html#${n}B`],['mock','Mock',()=>'mock.html']];
+ const cols=[['lab','Lab',n=>`index.html#s${n}`],['psA','Set A',n=>`practice.html#${n}A`],['psB','Set B',n=>`practice.html#${n}B`],['mock','Mock',()=>'mock.html'],['final','Final',()=>'mock.html']];
  const fill=p=>`color-mix(in srgb,var(--ok) ${Math.round(8+p*.42)}%,var(--card))`;
  $('heat').innerHTML=`<table><thead><tr><th>Scenario</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${[1,2,3,4,5,6].map(n=>`<tr><th class="sc" scope="row"><b>${n}</b><span>${esc(NAMES[n])}</span></th>${cols.map(([src,lbl,href])=>{const t=tally(R.filter(r=>r.n===n&&r.src===src));
    return t.n?`<td class="cell"><a href="${href(n)}" style="background:${fill(t.p)}" title="Scenario ${n}, ${lbl}: ${t.c} of ${t.n} correct"><span class="p">${t.p}%</span><small>${t.c}/${t.n}</small></a></td>`:`<td class="cell empty"><a href="${href(n)}" title="Scenario ${n}, ${lbl}: not started"><span class="p">–</span><small>start</small></a></td>`}).join('')}</tr>`).join('')}</tbody></table>`;
@@ -261,9 +316,11 @@ function render(){
  const untested=all38.filter(([n,c])=>!byCard[`${n}:${c.id}`]);
  $('untested').innerHTML=untested.length?`<h3 style="font-size:19px;margin-bottom:4px">Not tested yet (${untested.length} of ${all38.length})</h3><p class="lead" style="font-size:14.5px">You have no answers on these, so they could be strengths or gaps. Read each card once.</p><div class="chips">${untested.map(([n,c])=>`<button class="cchip" data-concept="${n}:${c.id}">S${n} · ${esc(c.t)}</button>`).join('')}</div>`:'';
 
+ estimate(R);plan(R,ranked,untested);
+
  /* ---- mock trend ---- */
  chart(hist);
- $('mtable').innerHTML=hist.length?`<table><thead><tr><th>#</th><th>Date</th><th>Score</th><th>Scenarios</th><th>Time used</th></tr></thead><tbody>${hist.map((h,i)=>`<tr><td>${i+1}</td><td>${new Date(h.id).toLocaleDateString()}</td><td>${h.pct}% (${h.c}/60)</td><td>${(h.scn||[]).join(', ')}</td><td>${Math.round((h.used||0)/60000)} min</td></tr>`).join('')}</tbody></table>`:'<p class="lead">No finished attempts.</p>';
+ $('mtable').innerHTML=hist.length?`<table><thead><tr><th>#</th><th>Date</th><th>Score</th><th>Scenarios</th><th>Time used</th></tr></thead><tbody>${hist.map((h,i)=>`<tr><td>${i+1}</td><td>${new Date(h.id).toLocaleDateString()}</td><td>${h.pct}% (${h.c}/60)</td><td>${h.form==='final'?'Final check':(h.scn||[]).join(', ')}</td><td>${Math.round((h.used||0)/60000)} min</td></tr>`).join('')}</tbody></table>`:'<p class="lead">No finished attempts.</p>';
 
  /* ---- next steps ---- */
  const steps=[];
@@ -273,12 +330,117 @@ function render(){
  if(ranked[0]){const [n,id]=ranked[0].k.split(':');steps.push([`Reread “${cardBy(n,id).t}”`,`Your weakest concept at ${ranked[0].p}% over ${ranked[0].n} answers. Focus on the tempting-vs-right pair.`,null,'Open the card',ranked[0].k])}
  const fresh=SETS.filter(s=>!Object.keys(store[s.key]||{}).length);
  if(fresh.length)steps.push(['Start an untouched practice set',`${fresh.length} of 12 sets have no answers, for example ${fresh.slice(0,3).map(s=>s.n+s.set).join(', ')}.`,`practice.html#${fresh[0].n}${fresh[0].set}`,`Set ${fresh[0].n}${fresh[0].set}`]);
+ if(!hist.some(h=>h.form==='final')&&new Date().toLocaleDateString('en-CA')>='2026-12-17')steps.push(['Take the final check','60 fresh questions that no other page uses. It gives the pass-chance estimate its most reliable evidence.','mock.html','Mock exam page']);
  if(!hist.length&&all.n>=40)steps.push(['Take a timed mock exam','You have enough practice to get a meaningful baseline: 60 questions, 120 minutes.','mock.html','Start mock']);
  else if(hist.length&&last.pct<80)steps.push(['Retake the mock after a review',`Latest ${last.pct}%. A score of 80% or more in practice gives you margin over the 72% pass mark.`,'mock.html','Mock exam']);
  else if(hist.length)steps.push(['You are in range','Your latest mock is 80% or higher. Keep the weak concepts above warm and book the exam.','mock.html','Mock exam']);
  if(!steps.length)steps.push(['Start with the fundamentals','Nine short steps explain the ideas the scenarios build on.','fundamentals.html','Open fundamentals']);
  $('next').innerHTML=steps.slice(0,4).map(([t,p,href,lbl,concept])=>`<li><div><b>${esc(t)}</b><p>${esc(p)}</p>${concept?`<button class="btn primary" data-concept="${concept}">${lbl}</button>`:`<a class="btn primary" href="${href}">${lbl} &rarr;</a>`}</div></li>`).join('');
 }
+
+
+/* ---------- pass-chance model ----------
+   Counts only first-time answers on exam-style questions: practice sets, and the first time you met
+   each mock or final-check question. Fundamentals and lab quizzes are easier warm-ups, so they are left out.
+   Per domain, accuracy is uncertain (few answers = wide range), so we sample it from a Beta(correct+1, wrong+1)
+   distribution, take 5 points off for a real exam that may be harder than these questions, then simulate a
+   60-question exam split by the guide's weights and count how often 44+ answers (about 72%) are right. */
+const EXAM_Q={1:16,2:11,3:12,4:12,5:9},PASS_N=44,MARGIN=.05,SIMS=6000,MIN_N=40;
+function rng(seed){let t=seed>>>0;return()=>{t=(t+0x6D2B79F5)>>>0;let r=Math.imul(t^(t>>>15),1|t);r^=r+Math.imul(r^(r>>>7),61|r);return((r^(r>>>14))>>>0)/4294967296}}
+function gauss(R){let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function gamma(a,R){const d=a-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{x=gauss(R);v=1+c*x}while(v<=0);v=v*v*v;const u=R();if(u<1-.0331*x**4||Math.log(u)<.5*x*x+d*(1-v+Math.log(v)))return d*v}}
+const memo=new Map();
+function passChance(dom,lift={}){
+ const key=JSON.stringify([dom,lift]);if(memo.has(key))return memo.get(key);
+ const R=rng(20261220);let pass=0;
+ for(let s=0;s<SIMS;s++){let got=0;
+  for(const d in EXAM_Q){const {c,n}=dom[d],x=gamma(c+1,R),y=gamma(n-c+1,R);
+   const p=Math.min(1,Math.max(0,x/(x+y)-MARGIN+(lift[d]||0)));
+   for(let q=0;q<EXAM_Q[d];q++)if(R()<p)got++}
+  if(got>=PASS_N)pass++}
+ memo.set(key,pass/SIMS);return pass/SIMS;
+}
+function estimate(R){
+ const use=R.filter(r=>r.first&&(r.src.startsWith('ps')||r.src==='mock'||r.src==='final'));
+ const dom={};Object.keys(EXAM_Q).forEach(d=>{const t=tally(use.filter(r=>r.d==d));dom[d]={c:t.c,n:t.n}});
+ const N=use.length,fin=use.filter(r=>r.src==='final').length;
+ const wAcc=Object.keys(EXAM_Q).reduce((t,d)=>t+EXAM_Q[d]*(dom[d].c+1)/(dom[d].n+2),0)/60;
+ chanceNow=0;
+ if(N<MIN_N){
+  $('pc').innerHTML=`<div class="hero"><span class="num" style="color:var(--mute)">–</span><span class="lead" style="margin:0">Not enough data yet</span></div>
+   <p style="margin-top:10px">The estimate needs at least ${MIN_N} first-time answers from practice sets or mock exams. You have <b>${N}</b>. Finish a practice set or two, or take mock exam 1.</p>${howHTML(dom,N,fin)}`;
+  $('lift').innerHTML='<div class="emptybox">Shows up with the estimate.</div>';return}
+ const base=passChance(dom),pct=Math.round(base*100);chanceNow=base;
+ const v=pct>=90?['v-ok','▲ At target']:pct>=70?['v-warn','● Getting there']:['v-bad','▼ Not yet'];
+ $('pc').innerHTML=`<div class="hero"><span class="num">${pct}%</span><span class="verdict ${v[0]}">${v[1]}</span></div>
+  <div class="gauge" role="img" aria-label="Estimated pass chance ${pct} percent, target 90 percent"><i style="width:${pct}%"></i><span class="tgt" style="left:90%"></span></div>
+  <div class="gauge-l"><span>0%</span><span style="color:var(--ink)">target 90%</span></div>
+  <p style="margin-top:12px">Based on <b>${N}</b> first-time answers${fin?`, including ${fin} from the final check`:''}. Your accuracy weighted like the exam is about <b>${Math.round(wAcc*100)}%</b>; a 90% chance needs about <b>87%</b> here, because the model allows for a harder real exam and for luck on the day.</p>
+  ${fin?'':'<p class="lead" style="font-size:14px">The final check (fresh questions) will make this much more reliable. Plan it for Friday 18 December.</p>'}
+  ${howHTML(dom,N,fin)}`;
+ const gains=Object.keys(EXAM_Q).map(d=>({d:+d,g:passChance(dom,{[d]:.10})-base,acc:dom[d].n?Math.round(dom[d].c/dom[d].n*100):null,n:dom[d].n})).sort((a,b)=>b.g-a.g);
+ const far=gains[0].g<.01; // too far from passing for a 10-point lift to show: rank by gap to 87% instead
+ if(far)gains.sort((a,b)=>EXAM_Q[b.d]*(87-(b.acc??50))-EXAM_Q[a.d]*(87-(a.acc??50)));
+ $('lift').innerHTML=(far?'<p class="lead" style="font-size:14px;margin:0 0 4px">You are still far from the target, so a 10-point lift in one domain barely moves the estimate. Here is each domain’s gap to about 87%, biggest exam impact first.</p>':'')+gains.map(x=>`<div class="row" style="--cc:var(--d${x.d})"><div><b>D${x.d} ${esc(DOM[x.d][0])}</b><div class="sub2" style="font-size:13px;color:var(--mute)">${x.n?`now ${x.acc}% over ${x.n} answers`:'no answers yet: the model assumes 50%'} · ${EXAM_Q[x.d]} of 60 exam questions</div></div><span class="gain"${far?' style="color:var(--bad)"':''}>${far?`${Math.max(0,87-(x.acc??50))} pts to go`:`+${Math.max(0,Math.round(x.g*100))} pts`}</span></div>`).join('');
+}
+function howHTML(dom,N,fin){return `<details class="how"><summary>How this is worked out</summary><ul>
+ <li>Counts only <b>first-time</b> answers from the practice sets, mock exams and the final check. Retakes and the easier fundamentals and lab quizzes are left out, so the number is not inflated by memory.</li>
+ <li>Each domain’s accuracy is treated as uncertain: with few answers the range is wide, which pulls the estimate down until you have more evidence.</li>
+ <li>It takes <b>5 points</b> off every domain in case the real exam is harder than these questions, then simulates ${SIMS.toLocaleString()} exams of 60 questions split like the guide (D1 16, D2 11, D3 12, D4 12, D5 9) and counts how often 44 or more (about 72%) are right.</li>
+ <li>The real pass mark is a scaled 720/1000 whose raw cut-off is not published, so 44 of 60 is an assumption. Treat the result as a guide, not a guarantee.</li>
+ <li>Counted so far: ${Object.keys(EXAM_Q).map(d=>`D${d} ${dom[d].c}/${dom[d].n}`).join(' · ')}.</li></ul></details>`}
+
+/* ---------- 8-day plan ---------- */
+const EXAM_DAY='2026-12-20';
+const done=(k,n)=>Object.keys(store[k]||{}).length>=n;
+const labDone=n=>{const s=LABS.find(x=>x.n===n);return !!s&&done(`cca-s${n}-quiz`,s.quiz.length)};
+const mocks=()=>(store['cca-mock-hist']||[]).filter(h=>h.form!=='final').length;
+const PLAN=[
+ ['2026-12-12','Foundations','45 min + 1 h',[
+  ['f-steps','Read the nine fundamentals steps','fundamentals.html',()=>(store['cca-fund-seen']||[]).length>=9],
+  ['f-quiz','Answer the 17 fundamentals questions','fundamentals.html#qa',()=>done('cca-fund-quiz',FQS.length)],
+  ['f-cards','Skim the concept cards for scenarios 1 and 3','index.html#s1',null]]],
+ ['2026-12-13','Baseline mock','2 h + 45 min',[
+  ['m1','Mock exam 1, under exam conditions (120 min, no notes)','mock.html',()=>mocks()>=1],
+  ['m1-rev','Review every wrong answer and open its concept card','mock.html',null]]],
+ ['2026-12-14','D1 agents (27% of the exam)','2 h',[
+  ['l1','Scenario 1 lab quiz','index.html#s1',()=>labDone(1)],['l3','Scenario 3 lab quiz','index.html#s3',()=>labDone(3)],
+  ...['1A','1B','3A','3B'].map(k=>['p'+k,`Practice set ${k}`,`practice.html#${k}`,()=>done(`cca-ps-${k}`,8)])]],
+ ['2026-12-15','D3 Claude Code (20%)','2 h',[
+  ['l2','Scenario 2 lab quiz','index.html#s2',()=>labDone(2)],['l5','Scenario 5 lab quiz','index.html#s5',()=>labDone(5)],
+  ...['2A','2B','5A','5B'].map(k=>['p'+k,`Practice set ${k}`,`practice.html#${k}`,()=>done(`cca-ps-${k}`,8)]),
+  ['h1','Hands-on, 30 min: in a real repo, add CLAUDE.md, one .claude/rules file with paths, and one skill',null,null]]],
+ ['2026-12-16','D2 tools and D4 output (38%)','2 h',[
+  ['l4','Scenario 4 lab quiz','index.html#s4',()=>labDone(4)],['l6','Scenario 6 lab quiz','index.html#s6',()=>labDone(6)],
+  ...['4A','4B','6A','6B'].map(k=>['p'+k,`Practice set ${k}`,`practice.html#${k}`,()=>done(`cca-ps-${k}`,8)]),
+  ['h2','Hands-on, 30 min: run the lab 4 MCP server or the lab 6 extraction (see SETUP.md)',null,null]]],
+ ['2026-12-17','Weak areas and mock 2','2½ h',[
+  ['w1','Open every card in “Weakest core concepts” and reread its tempting-vs-right pair','#weak',null],
+  ['w2','Read every card in “Not tested yet”','#weak',null],
+  ['m2','Mock exam 2','mock.html',()=>mocks()>=2]]],
+ ['2026-12-18','Final check','2 h + 45 min',[
+  ['fc','Final check: 60 fresh questions, exam conditions','mock.html',()=>(store['cca-mock-hist']||[]).some(h=>h.form==='final')],
+  ['fc-rev','Review every wrong answer and its concept card','mock.html',null],
+  ['fc-fix','Work the top domain in “What would raise it most”','#chance',null]]],
+ ['2026-12-19','Confirm, then rest','1 h',[
+  ['c90','Estimated pass chance at 90% or higher','#chance',()=>chanceNow>=.9],
+  ['c-cards','Reread the rule line on your ten weakest cards','#weak',null],
+  ['rest','Stop by early evening and sleep well',null,null]]]];
+let untestedNow=99,chanceNow=0;
+function plan(R,ranked,untested){
+ untestedNow=untested.length;
+ const ticks=new Set(store['cca-plan']||[]),today=new Date().toLocaleDateString('en-CA');
+ const left=Math.round((new Date(EXAM_DAY+'T00:00')-new Date(today+'T00:00'))/864e5);
+ $('countdown').textContent=left>0?`Exam on Sunday 20 December · ${left} day${left>1?'s':''} to go`:left===0?'Exam day. Good luck!':'Exam date has passed';
+ $('days').innerHTML=PLAN.map(([date,title,time,tasks])=>{
+  const st=tasks.map(([id,t,href,auto])=>{const a=!!(auto&&auto());return {id,t,href,a,on:a||ticks.has(id)}});
+  const n=st.filter(x=>x.on).length,d=new Date(date+'T12:00');
+  return `<div class="day${n===st.length?' done':''}" ${date===today?'data-today':''}><div class="dh"><b>${d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}${date===today?' · today':''}</b><small>${time}</small></div><h3>${esc(title)}</h3>
+   ${st.map(x=>`<label class="task${x.on?' checked':''}"><input type="checkbox" data-task="${x.id}" ${x.on?'checked':''} ${x.a?'disabled':''}><span>${x.href?`<a href="${x.href}">${esc(x.t)}</a>`:esc(x.t)}${x.a?' <span class="auto">done</span>':''}</span></label>`).join('')}
+   <div class="dbar" title="${n} of ${st.length} done"><i style="width:${n/st.length*100}%"></i></div></div>`}).join('');
+}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-task]');if(!c)return;
+ const t=new Set(store['cca-plan']||[]);c.checked?t.add(c.dataset.task):t.delete(c.dataset.task);store['cca-plan']=[...t];Progress.set('cca-plan',store['cca-plan']);render()});
 
 function chart(hist){
  const el=$('chart');
@@ -298,15 +460,16 @@ function chart(hist){
  const svg=el.querySelector('svg'),tip=$('tip'),xl=$('xl');
  const show=i=>{const h=hist[i],p=pts[i],r=svg.getBoundingClientRect(),k=r.width/W;
   xl.setAttribute('x1',p[0]);xl.setAttribute('x2',p[0]);xl.setAttribute('visibility','visible');
-  tip.innerHTML=`<b>Attempt ${i+1}: ${h.pct}%</b> (${h.c}/60)<br>${new Date(h.id).toLocaleDateString()} · scenarios ${(h.scn||[]).join(', ')}`;
+  tip.innerHTML=`<b>${h.form==='final'?'Final check':'Attempt '+(i+1)}: ${h.pct}%</b> (${h.c}/60)<br>${new Date(h.id).toLocaleDateString()} · ${h.form==='final'?'all six scenarios':'scenarios '+(h.scn||[]).join(', ')}`;
   tip.style.left=Math.min(Math.max(p[0]*k,90),r.width-90)+'px';tip.style.top=p[1]*k+'px';tip.hidden=false};
  const hide=()=>{tip.hidden=true;xl.setAttribute('visibility','hidden')};
  el.querySelectorAll('.hit').forEach(h=>{const i=+h.dataset.i;h.addEventListener('mouseenter',()=>show(i));h.addEventListener('focus',()=>show(i));h.addEventListener('mouseleave',hide);h.addEventListener('blur',hide)});
 }
 
 render();
-const onSync=(k,v)=>{store[k]=v||(k==='cca-mock-hist'?[]:{});render()};
-Progress.sync(KEYS.filter(k=>k!=='cca-mock-hist'),onSync);           // newest copy wins, like the pages that own these keys
+const onSync=(k,v)=>{store[k]=v||(ARR.has(k)?[]:{});render()};
+Progress.sync(KEYS.filter(k=>!MERGED.has(k)),onSync);           // newest copy wins, like the pages that own these keys
+Progress.sync(['cca-fund-seen'],onSync,(a,b)=>[...new Set([...(a||[]),...(b||[])])].sort((x,y)=>x-y)); // seen steps: union, like fundamentals.html
 Progress.sync(['cca-mock-hist'],onSync,(a,b)=>[...new Map([...(b||[]),...(a||[])].map(h=>[h.id,h])).values()].sort((x,y)=>x.id-y.id)); // union by attempt, like mock.html
 </script>
 </body>

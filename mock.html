@@ -117,6 +117,8 @@ dialog::backdrop{background:rgba(0,20,16,.55)}
 .tag{font:600 12.5px Inter,sans-serif;color:var(--mute)}
 .res{font-weight:600;margin-top:10px}.res.ok{color:var(--ok)}.res.no{color:var(--bad)}
 .note{font-size:13.5px;color:var(--mute);margin-top:14px}
+.finalbox{margin-top:22px;border:1px solid rgba(230,245,200,.35);border-radius:14px;padding:14px 16px;color:#cfe3d7;max-width:760px}
+.finalbox b{color:var(--lime)}
 </style>
 </head>
 <body>
@@ -144,6 +146,10 @@ dialog::backdrop{background:rgba(0,20,16,.55)}
    <button class="btn go" id="start">Start a new mock exam</button>
    <button class="btn ghost" id="resume" hidden>Resume your exam in progress</button>
    <span class="kv" data-save-state></span>
+  </div>
+  <div class="finalbox">
+   <div><b>Final check: 60 fresh questions, all six scenarios.</b> Held back from every other page, so it measures what you know rather than what you remember. Take it once, about two days before your exam, then use the Progress page to fix what it shows.</div>
+   <div class="startrow" style="margin-top:10px"><button class="btn ghost" id="startFinal">Take the final check</button><span class="kv" id="finalNote"></span></div>
   </div>
  </div>
 </header>
@@ -190,14 +196,14 @@ dialog::backdrop{background:rgba(0,20,16,.55)}
 <header class="band top">
  <div class="wrap">
   <nav class="parts" aria-label="Pages"><a href="fundamentals.html">Fundamentals</a><a href="index.html">Scenario Lab</a><a href="practice.html">Practice sets</a><a href="mock.html" aria-current="page">Mock exam</a><a href="dashboard.html">Progress</a></nav>
-  <h1>Your result</h1>
+  <h1 id="resT">Your result</h1>
   <div class="big" id="big"></div>
  </div>
 </header>
 <section class="band">
  <div class="wrap cols">
   <div><h2>By domain</h2><p class="lead">The line marks 72%. Focus on the shortest bars. The real exam weights domains to the guide (D1 27%, D2 18%, D3 20%, D4 20%, D5 15%); here the mix follows the scenarios drawn, so a domain with only a few questions is a weak signal.</p><div id="rdom"></div></div>
-  <div><h2>By scenario</h2><p class="lead">The four scenarios this sitting drew.</p><div id="rscn"></div></div>
+  <div><h2>By scenario</h2><p class="lead" id="scnLead">The four scenarios this sitting drew.</p><div id="rscn"></div></div>
  </div>
 </section>
 <section class="band alt">
@@ -215,6 +221,7 @@ dialog::backdrop{background:rgba(0,20,16,.55)}
 
 <script src="progress.js"></script>
 <script src="mock/questions.js"></script>
+<script src="mock/final.js"></script>
 <script src="concepts/cards.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -231,13 +238,14 @@ const rand=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 
 /* An attempt stores, per question: scenario, index in the bank, option order. */
-function newAttempt(){
- const scn=shuffle([1,2,3,4,5,6]).slice(0,4).sort((a,b)=>a-b);
- const items=[];scn.forEach(s=>shuffle(MOCK.q[s].map((_,i)=>i)).forEach(i=>items.push({s,i,p:shuffle([0,1,2,3])})));
+function newAttempt(form){
+ const fin=form==='final',bank=fin?FINAL.q:MOCK.q;
+ const scn=fin?[1,2,3,4,5,6]:shuffle([1,2,3,4,5,6]).slice(0,4).sort((a,b)=>a-b);
+ const items=[];scn.forEach(s=>shuffle(bank[s].map((_,i)=>i)).forEach(i=>items.push(fin?{s,i,p:shuffle([0,1,2,3]),f:1}:{s,i,p:shuffle([0,1,2,3])})));
  const now=Date.now();
- return {id:now,scn,items,ans:{},flags:{},start:now,end:now+DUR,done:null};
+ return {id:now,scn,items,ans:{},flags:{},start:now,end:now+DUR,done:null,...(fin?{form:'final'}:{})};
 }
-function Q(it){const raw=MOCK.q[it.s][it.i],k=raw[3]||1;
+function Q(it){const raw=(it.f?FINAL.q:MOCK.q)[it.s][it.i],k=raw[3]||1;
  return {ts:raw[0],d:+raw[0][0],stem:raw[1],o:it.p.map(j=>raw[2][j]),right:it.p.map((j,pos)=>j<k?pos:-1).filter(x=>x>=0),k}}
 const isRight=(q,a)=>!!a&&a.length===q.right.length&&q.right.every(r=>a.includes(r));
 function save(){Progress.set('cca-mock-cur',cur)}
@@ -249,8 +257,11 @@ function startView(){
  clearInterval(tick);show('vStart');
  $('resume').hidden=!(cur&&!cur.done);
  if(cur&&!cur.done){const left=cur.end-Date.now();$('resume').textContent=left>0?`Resume your exam (${fmt(left)} left)`:'Finish your exam (time is up)'}
+ const fin=hist.filter(h=>h.form==='final').sort((a,b)=>a.id-b.id)[0];
+ $('finalNote').textContent=fin?`Taken ${new Date(fin.id).toLocaleDateString([], {dateStyle:'medium'})}: ${fin.pct}%`:'Not taken yet';
+ $('startFinal').textContent=fin?'Retake the final check':'Take the final check';
  const h=[...hist].sort((a,b)=>b.id-a.id);
- $('hist').innerHTML=h.length?`<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Score</th><th>Result</th><th>Time used</th><th>Scenarios</th><th></th></tr></thead><tbody>${h.map(a=>`<tr><td>${new Date(a.id).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</td><td><b>${a.pct}%</b> <span class="lead">(${a.c}/60)</span></td><td class="${a.pct>=PASS?'pass':'fail'}">${a.pct>=PASS?'Above target':'Below target'}</td><td>${fmt(a.used)}</td><td>${a.scn.join(', ')}</td><td>${cur&&cur.id===a.id&&cur.done?'<button class="btn" data-review style="min-height:36px;padding:0 12px">Review</button>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="lead">No attempts yet. Your scores will appear here.</p>';
+ $('hist').innerHTML=h.length?`<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Score</th><th>Result</th><th>Time used</th><th>Scenarios</th><th></th></tr></thead><tbody>${h.map(a=>`<tr><td>${new Date(a.id).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</td><td><b>${a.pct}%</b> <span class="lead">(${a.c}/60)</span></td><td class="${a.pct>=PASS?'pass':'fail'}">${a.pct>=PASS?'Above target':'Below target'}</td><td>${fmt(a.used)}</td><td>${a.form==='final'?'<b>Final check</b> (all six)':a.scn.join(', ')}</td><td>${cur&&cur.id===a.id&&cur.done?'<button class="btn" data-review style="min-height:36px;padding:0 12px">Review</button>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="lead">No attempts yet. Your scores will appear here.</p>';
 }
 $('hist').onclick=e=>{if(e.target.closest('[data-review]'))resultsView()};
 $('start').onclick=()=>{
@@ -258,6 +269,11 @@ $('start').onclick=()=>{
  cur=newAttempt();save();qi=0;examView();
 };
 $('resume').onclick=()=>{qi=firstUnanswered();examView()};
+$('startFinal').onclick=()=>{
+ const taken=hist.some(h=>h.form==='final');
+ const go=()=>{cur=newAttempt('final');save();qi=0;examView()};
+ openDlg(taken?'Retake the final check?':'Start the final check?',taken?'You have already taken it, so these questions are no longer fresh. A retake will look better than your real readiness; the Progress page counts only your first answers.':(cur&&!cur.done?'You have an exam in progress; starting the final check discards it. ':'')+'60 fresh questions, 120 minutes. Take it once, under exam conditions, about two days before your exam.',taken?'Retake anyway':'Start now',go);
+};
 function firstUnanswered(){const i=cur.items.findIndex((_,k)=>!cur.ans[k]);return i<0?0:i}
 
 /* ---------- exam ---------- */
@@ -271,8 +287,8 @@ function renderQ(){
  const it=cur.items[qi],q=Q(it),a=cur.ans[qi];
  pending=a?[...a]:[];
  const firstOfScn=cur.items.findIndex(x=>x.s===it.s);
- $('ctx').innerHTML=`<b>Scenario ${cur.scn.indexOf(it.s)+1} of 4 · ${esc(NAMES[it.s])}</b>${esc(MOCK.intro[it.s])}`;
- $('qmeta').innerHTML=`Question ${qi+1} of 60 · ${qi-firstOfScn+1} of 15 in this scenario${q.k>1?` <span class="multi">Select ${q.k}</span>`:''}`;
+ $('ctx').innerHTML=`<b>${cur.form==='final'?'Final check · ':''}Scenario ${cur.scn.indexOf(it.s)+1} of ${cur.scn.length} · ${esc(NAMES[it.s])}</b>${esc(MOCK.intro[it.s])}`;
+ $('qmeta').innerHTML=`Question ${qi+1} of 60 · ${qi-firstOfScn+1} of ${cur.items.filter(x=>x.s===it.s).length} in this scenario${q.k>1?` <span class="multi">Select ${q.k}</span>`:''}`;
  $('stem').textContent=q.stem;
  drawOpts(q);
  $('prev').disabled=qi===0;$('next').textContent=qi===59?'Review & submit':'Next →';
@@ -322,17 +338,18 @@ function finish(timeUp){
  if(cur.done)return;clearInterval(tick);
  cur.done=Math.min(Date.now(),cur.end);cur.timeUp=timeUp;save();
  const s=score(cur);
- hist=[...hist.filter(h=>h.id!==cur.id),{id:cur.id,pct:s.pct,c:s.c,used:cur.done-cur.start,scn:cur.scn,r:cur.items.map((it,k)=>[it.s,it.i,isRight(Q(it),cur.ans[k])?1:0]),dom:Object.fromEntries(Object.entries(s.dom).map(([k,v])=>[k,Math.round(v.c/v.n*100)]))}];
+ hist=[...hist.filter(h=>h.id!==cur.id),{id:cur.id,pct:s.pct,c:s.c,used:cur.done-cur.start,scn:cur.scn,...(cur.form?{form:cur.form}:{}),r:cur.items.map((it,k)=>[it.s,it.i,isRight(Q(it),cur.ans[k])?1:0,it.f?1:0]),dom:Object.fromEntries(Object.entries(s.dom).map(([k,v])=>[k,Math.round(v.c/v.n*100)]))}];
  Progress.set('cca-mock-hist',hist);
  rfilter='all';resultsView();
 }
 
 /* ---------- results ---------- */
 function resultsView(){
- show('vRes');const s=score(cur),used=cur.done-cur.start,ok=s.pct>=PASS;
+ show('vRes');const s=score(cur),used=cur.done-cur.start,ok=s.pct>=PASS;$('resT').textContent=cur.form==='final'?'Your final check result':'Your result';
  $('big').innerHTML=`<div class="pct">${s.pct}%</div><div><div class="verdictbig ${ok?'ok':'no'}">${ok?'Above the 72% target':'Below the 72% target'}</div><p class="kv" style="margin-top:10px"><b>${s.c}</b> of 60 correct · time used <b>${fmt(used)}</b>${cur.timeUp?' · time ran out':''}</p></div>`;
  const bar=(label,v,col)=>{const p=Math.round(v.c/v.n*100);return `<div class="rbar"><span>${label}</span><span class="p"><b>${p}%</b> <small class="lead">${v.c}/${v.n}</small></span><span class="track"><i style="width:${p}%;background:${col}"></i><span class="mark" style="left:${PASS}%"></span></span></div>`};
  $('rdom').innerHTML=Object.keys(DOM).filter(k=>s.dom[k]).map(k=>bar(`<b>D${k}</b> ${esc(DOM[k][0])}`,s.dom[k],`var(${DOM[k][1]})`)).join('');
+ $('scnLead').textContent=cur.form==='final'?'All six scenarios, 10 questions each.':'The four scenarios this sitting drew.';
  $('rscn').innerHTML=cur.scn.map(n=>bar(`<b>${n}.</b> ${esc(NAMES[n])} <a href="practice.html#${n}A" class="lead" style="font-size:13.5px">practise</a>`,s.scn[n],'var(--top)')).join('');
  review();
 }

@@ -1,0 +1,14 @@
+{
+  "name": "cca-scenario-lab",
+  "private": true,
+  "description": "Checks for the CCA Scenario Lab: scenario data, lab code and a browser smoke test",
+  "scripts": {
+    "check:scenarios": "node tools/check_scenarios.js",
+    "check:code": "node tools/check_lab_code.js",
+    "test:app": "node tests/app_smoke.js",
+    "test": "npm run check:scenarios && npm run check:code && npm run test:app"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

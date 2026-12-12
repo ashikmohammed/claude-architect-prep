@@ -96,7 +96,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 <header class="band top" id="top">
  <div class="wrap">
   <nav class="parts" aria-label="Pages">
-   <a href="fundamentals.html">Fundamentals</a><a href="index.html">Scenario Lab</a><a href="practice.html" aria-current="page">Practice sets</a><a href="mock.html">Mock exam</a>
+   <a href="fundamentals.html">Fundamentals</a><a href="index.html">Scenario Lab</a><a href="practice.html" aria-current="page">Practice sets</a><a href="mock.html">Mock exam</a><a href="dashboard.html">Progress</a>
   </nav>
   <h1>Practice sets: two per scenario</h1>
   <p class="sub">96 questions in 12 sets of 8. Each question maps to a task statement in Anthropic’s official exam guide, and some ask you to pick two answers, as the real exam does. Your answers are saved, so you can stop and come back.</p>
@@ -226,6 +226,7 @@ $('prevset').onclick=()=>step(-1);$('nextset').onclick=()=>step(1);
 
 const m=(location.hash||'').match(/^#([1-6])([AB])$/);
 open(m?`cca-ps-${m[1]}${m[2]}`:SETS[0].key,false);
+addEventListener('hashchange',()=>{const h=(location.hash||'').match(/^#([1-6])([AB])$/);if(h&&cur.key!==`cca-ps-${h[1]}${h[2]}`)open(`cca-ps-${h[1]}${h[2]}`,true)});
 Progress.sync(SETS.map(s=>s.key),(k,v)=>{ans[k]=v||{};render()});
 </script>
 </body>

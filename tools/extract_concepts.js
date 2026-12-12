@@ -4,7 +4,7 @@ global.window = {}; global.document = { addEventListener() {} };
 require('../concepts/cards.js');
 const C = window.Concepts.cards, root = path.join(__dirname, '..', 'scenarios');
 const md = s => s.replace(/<b>(.*?)<\/b>/g, '**$1**').replace(/<code>(.*?)<\/code>/g, '`$1`').replace(/<[^>]+>/g, '');
-for (const dir of fs.readdirSync(root).sort()) {
+for (const dir of fs.readdirSync(root).filter(d => /^\d\d-/.test(d)).sort()) {
   const n = +dir.slice(0, 2), cards = C[n]; if (!cards) continue;
   const out = [`# Core concepts: scenario ${n}`, '', 'Generated from `concepts/cards.js`. Numbers in brackets are task statements in the official exam guide.', ''];
   for (const c of cards) {

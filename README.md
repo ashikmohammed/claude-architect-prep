@@ -8,6 +8,8 @@
 
 **Timed mock exam: `mock.html`.** 60 questions in 120 minutes from 4 randomly drawn scenarios (15 each), drawn from a separate bank of 90 original questions. No feedback until you submit; then score, domain and scenario breakdowns, and a full review. Answers and the clock survive a reload; past attempts are kept.
 
+**Progress dashboard: `dashboard.html`.** Reads every saved answer (fundamentals quiz, lab quizzes, practice sets, finished mock exams) and shows accuracy by exam domain ordered by priority (exam weight × gap), a scenario × source heatmap, your weakest concept cards, untested cards, a mock score trend against the 72% pass line, and suggested next steps.
+
 Visual study app for the **Claude Certified Architect – Foundations** exam. Each of the
 exam's six scenarios has an interactive lab that links every design decision to its exam
 domain and to the lines of code that implement it.

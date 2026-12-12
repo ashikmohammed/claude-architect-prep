@@ -135,7 +135,7 @@ td.bad{color:var(--bad)}td.good{color:var(--ok);font-weight:600}
 <header class="band top">
  <div class="wrap">
   <nav class="tabs" id="pills" aria-label="Scenarios"></nav>
-  <div class="head"><div><h1 id="title">CCA Scenario Lab</h1><p class="sub" id="sub">Loading the six scenario labs…</p></div><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="pill" href="fundamentals.html" style="text-decoration:none">New here? Start with the fundamentals &rarr;</a><a class="pill" href="practice.html" style="text-decoration:none">Practice sets (96 questions) &rarr;</a><a class="pill" href="mock.html" style="text-decoration:none">Timed mock exam &rarr;</a></div></div>
+  <div class="head"><div><h1 id="title">CCA Scenario Lab</h1><p class="sub" id="sub">Loading the six scenario labs…</p></div><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="pill" href="fundamentals.html" style="text-decoration:none">New here? Start with the fundamentals &rarr;</a><a class="pill" href="practice.html" style="text-decoration:none">Practice sets (96 questions) &rarr;</a><a class="pill" href="mock.html" style="text-decoration:none">Timed mock exam &rarr;</a><a class="pill" href="dashboard.html" style="text-decoration:none">Progress &amp; weak areas &rarr;</a></div></div>
   <div class="stage">
    <div class="left">
     <div class="figwrap"><div class="fig" id="fig"><svg id="map" role="img" aria-label="Route map of the scenario"></svg></div></div>
@@ -212,6 +212,7 @@ td.bad{color:var(--bad)}td.good{color:var(--ok);font-weight:600}
 <script src="scenarios/04-developer-productivity/scenario.js"></script>
 <script src="scenarios/05-claude-code-ci/scenario.js"></script>
 <script src="scenarios/06-structured-data-extraction/scenario.js"></script>
+<script src="scenarios/lab_shuffle.js"></script>
 <script>
 {
 const D={D1:{n:'Agentic architecture & orchestration',w:27},D2:{n:'Tool design & MCP integration',w:18},D3:{n:'Claude Code configuration & workflows',w:20},D4:{n:'Prompt engineering & structured output',w:20},D5:{n:'Context management & reliability',w:15}};
@@ -222,8 +223,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TAG=/\s*⟦([\w,-]*)⟧\s*$/;
 /* fixed shuffle of quiz options, so the right answer's letter varies (same order on every visit) */
-SC.forEach(s=>{if(!s.shuffle)return;let seed=s.n*7919;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
- s.quiz.forEach(q=>{const idx=q.o.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}q.o=idx.map(i=>q.o[i]);q.a=idx.indexOf(q.a)})});
+/* lab quiz options are shuffled in scenarios/lab_shuffle.js (shared with the dashboard) */
 SC.forEach(s=>{for(const k in s.files){const f=s.files[k];f.lines=f.src.split('\n').map(l=>{const m=l.match(TAG);return {t:m?l.slice(0,m.index):l,g:m?m[1].split(','):[]}})}});
 
 const hot=window.claude?.hot?.data??{};

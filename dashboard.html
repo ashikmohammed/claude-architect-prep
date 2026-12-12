@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCA Progress Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same system as the other pages: deep green band, lime highlights, one colour per exam domain. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e6eeea);--mute:light-dark(#50615b,#9db0a9);--line:light-dark(#dbe2de,#25322e);--panel:light-dark(#f2f5f1,#15201c);--card:light-dark(#ffffff,#111a17);--top:light-dark(#00463c,#062a24);--lime:#e6f5c8;--rail:#c7ec7f;--coral:#ff6f59;--ok:light-dark(#0b7a50,#5fd39b);--bad:light-dark(#c4361f,#ff8a76);--warn:light-dark(#8a5a00,#f0b45a);
+--d1:light-dark(#0f8f62,#47cf96);--d2:light-dark(#2a62d6,#7aa6ff);--d3:light-dark(#b97500,#f2b84b);--d4:light-dark(#b8357f,#f08cc4);--d5:light-dark(#6a4be0,#ab98ff)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:8px}
+p{margin:0 0 12px}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--top);color:var(--lime)}
+.top .sub{color:#cfe3d7;max-width:68ch;margin-top:10px}
+.alt{background:var(--panel)}
+.lead{color:var(--mute);max-width:72ch}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.parts a{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid rgba(230,245,200,.35);color:#cfe3d7;display:inline-flex;align-items:center;text-decoration:none}
+.parts a:hover{border-color:var(--lime)}
+.parts a[aria-current]{background:var(--lime);color:#00463c;border-color:var(--lime)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.save{font-size:13px;color:#cfe3d7;opacity:.85;margin-top:12px}
+/* readiness tiles */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:rgba(230,245,200,.06);border:1px solid rgba(230,245,200,.22);border-radius:14px;padding:14px 16px}
+.kpi .lbl{font-size:13.5px;color:#cfe3d7}
+.kpi .big{font:700 clamp(30px,3.6vw,40px)/1.05 "Inter Tight",Inter,sans-serif;color:var(--lime);font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.kpi .note{font-size:13.5px;color:#cfe3d7}
+.verdict{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.v-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.v-warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent)}
+.v-bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 11%,transparent)}
+.v-none{color:var(--mute);background:var(--panel)}
+.top .verdict{background:var(--lime)}
+.top .v-ok{color:#0b5f3f}.top .v-warn{color:#7a4f00}.top .v-bad{color:#a52c18}.top .v-none{color:#00463c}
+/* sections */
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);margin-top:18px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h3{font-size:19px;margin-bottom:4px}
+.panel .hint{font-size:14px;color:var(--mute);margin-bottom:12px}
+/* domain bars */
+.dom{display:grid;grid-template-columns:minmax(0,14.5em) minmax(0,1fr) 3.4em;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.dom:first-of-type{border-top:0}
+.dom .name{font-size:15px;font-weight:600;display:flex;gap:8px;align-items:center}
+.dom .name i{width:10px;height:10px;border-radius:3px;flex:none}
+.dom .name small{font-weight:500;color:var(--mute)}
+.dom .meta{grid-column:1/-1;font-size:13.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 14px}
+@media(max-width:600px){.dom{grid-template-columns:minmax(0,1fr) 3.4em}.dom .bar{grid-column:1/-1;grid-row:2}}
+.bar{position:relative;height:14px;border-radius:4px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;min-width:3px}
+.bar .pass{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.55}
+.dom .pct{font:700 17px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;text-align:right}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend .tick{width:2px;height:14px;background:var(--ink);opacity:.55}
+/* heatmap table */
+table{border-collapse:separate;border-spacing:3px;width:100%;font-size:14.5px}
+th{font:600 13px Inter,sans-serif;color:var(--mute);text-align:left;padding:4px 6px}
+th.sc{font-weight:600;color:var(--ink);font-size:14px}
+th.sc b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--top);color:var(--lime);font-size:12px;margin-right:6px}
+td.cell{padding:0;border-radius:8px}
+td.cell a{display:block;padding:8px 8px;border-radius:8px;text-decoration:none;min-height:52px;line-height:1.25}
+td.cell a:hover{outline:2px solid var(--ok);outline-offset:-2px}
+td.cell .p{font:700 16px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;display:block}
+td.cell small{font-size:12px;color:var(--mute)}
+td.empty a{background:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--line) 70%,transparent) 6px 7px);color:var(--mute)}
+.scale{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
+.scale .ramp{display:flex;gap:2px}.scale .ramp i{width:26px;height:12px;border-radius:3px}
+@media(max-width:600px){th.sc span{display:none}table{font-size:13px}td.cell a{padding:6px 5px}}
+/* weak concept list */
+.weak{display:grid;gap:10px}
+.wk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;background:var(--card)}
+.wk .rank{font:700 15px "Inter Tight",Inter,sans-serif;color:var(--mute);width:1.6em}
+.wk h4{margin:0;font:700 16px/1.25 "Inter Tight",Inter,sans-serif}
+.wk .sub2{font-size:13.5px;color:var(--mute)}
+.wk .acc{text-align:right}
+.wk .acc b{font:700 18px "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;display:block}
+.wk .acts{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.btn{font:600 13.5px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:34px;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{border-color:var(--ok)}
+.btn.primary{background:var(--top);color:var(--lime);border-color:var(--top)}
+@media(max-width:520px){.wk{grid-template-columns:minmax(0,1fr) auto}.wk .rank{display:none}.wk .acts{grid-column:1/-1}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+/* mock chart */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid line{stroke:var(--line)}
+.chart .ax{font:12px Inter,sans-serif;fill:var(--mute)}
+.chart .passl{stroke:var(--ink);stroke-dasharray:5 4;opacity:.55}
+.chart .passt{font:600 12px Inter,sans-serif;fill:var(--ink)}
+.chart .ln{fill:none;stroke:var(--d2);stroke-width:2}
+.chart .dot{fill:var(--d2);stroke:var(--card);stroke-width:2}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .hit:focus{outline:none}
+.chart .xl{stroke:var(--mute);stroke-dasharray:2 3}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;border-radius:8px;padding:6px 9px;transform:translate(-50%,calc(-100% - 12px));white-space:nowrap;z-index:2}
+.tip[hidden]{display:none}
+.emptybox{border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--mute);font-size:15px}
+details.tbl summary{cursor:pointer;font:600 14px Inter,sans-serif;color:var(--mute);margin-top:10px}
+details.tbl table{margin-top:6px}
+details.tbl td{padding:4px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+/* next steps */
+.steps{display:grid;gap:10px;counter-reset:s;margin:14px 0 0;padding:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--top);color:var(--lime);font:700 14px Inter,sans-serif}
+.steps b{font-family:"Inter Tight",Inter,sans-serif}
+.steps p{margin:2px 0 6px;color:var(--mute);font-size:14.5px}
+footer{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <nav class="parts" aria-label="Pages"><a href="fundamentals.html">Fundamentals</a><a href="index.html">Scenario Lab</a><a href="practice.html">Practice sets</a><a href="mock.html">Mock exam</a><a href="dashboard.html" aria-current="page">Progress</a></nav>
+  <h1>Your progress and weak areas</h1>
+  <p class="sub">Every answer you have saved across the fundamentals quiz, the six scenario labs, the twelve practice sets and your finished mock exams, scored the way the exam scores you: by domain and by scenario. Red and amber rows are where your next hour pays off most.</p>
+  <div class="kpis" id="kpis"></div>
+  <div class="save" data-save-state></div>
+ </div>
+</header>
+
+<section class="band" id="domains">
+ <div class="wrap">
+  <h2>Accuracy by exam domain</h2>
+  <p class="lead">Bars show percent correct across every source. The line on each bar is the 72% pass mark (720 of 1000). Domains are ordered by <b>priority</b>: exam weight × how much you are missing, so the top row costs you the most marks.</p>
+  <div class="grid2">
+   <div class="panel"><div id="doms"></div>
+    <div class="legend"><span><span class="tick"></span>72% pass mark</span><span>Bar colour = exam domain</span></div></div>
+   <div class="panel"><h3>Scenario × source</h3><p class="hint">Percent correct in each place you practised. Select a cell to go there. Striped cells have no answers yet.</p>
+    <div id="heat"></div>
+    <div class="scale"><span>0%</span><span class="ramp" id="ramp"></span><span>100%</span></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="weak">
+ <div class="wrap">
+  <h2>Weakest core concepts</h2>
+  <p class="lead">Concept cards you have answered at least twice, lowest accuracy first. Open the card, reread the “tempting vs right” pair, then do the practice set it links to.</p>
+  <div class="weak" id="wk"></div>
+  <div id="untested" style="margin-top:22px"></div>
+ </div>
+</section>
+
+<section class="band" id="trend">
+ <div class="wrap">
+  <div class="grid2" style="margin-top:0">
+   <div><h2>Mock exam scores</h2><p class="lead">Each finished 60-question attempt, oldest on the left. Aim to clear the dashed 72% line with room to spare before booking.</p>
+    <div class="panel"><div class="chart" id="chart"></div>
+     <details class="tbl"><summary>Show as a table</summary><div id="mtable"></div></details></div></div>
+   <div><h2>What to do next</h2><p class="lead">Worked out from the numbers above.</p><ol class="steps" id="next"></ol></div>
+  </div>
+ </div>
+</section>
+
+<footer class="band alt"><div class="wrap">Progress is saved in this browser and, when you are signed in to Claude, to your private copy of this app. Questions answered more than once (in repeat mock attempts) count each time. In-progress mock attempts are not counted until you submit.</div></footer>
+
+<script src="progress.js"></script>
+<script src="fundamentals/questions.js"></script>
+<script src="practice/questions.js"></script>
+<script src="mock/questions.js"></script>
+<script src="concepts/cards.js"></script>
+<script src="scenarios/01-customer-support-agent/scenario.js"></script>
+<script src="scenarios/02-code-generation-claude-code/scenario.js"></script>
+<script src="scenarios/03-multi-agent-research/scenario.js"></script>
+<script src="scenarios/04-developer-productivity/scenario.js"></script>
+<script src="scenarios/05-claude-code-ci/scenario.js"></script>
+<script src="scenarios/06-structured-data-extraction/scenario.js"></script>
+<script src="scenarios/lab_shuffle.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pc=(c,n)=>n?Math.round(c/n*100):null;
+const DOM={1:['Agentic architecture & orchestration',27],2:['Tool design & MCP integration',18],3:['Claude Code configuration & workflows',20],4:['Prompt engineering & structured output',20],5:['Context management & reliability',15]};
+const NAMES={1:'Customer support',2:'Code generation',3:'Multi-agent research',4:'Developer productivity',5:'Claude Code in CI',6:'Structured extraction'};
+const FSTEP_DOM={1:1,2:5,3:4,4:2,5:1,6:1,7:2,8:1,9:3};
+const FQS=window.FQS||[],PS=window.PS||[],MOCK=window.MOCK||{q:{}},C=window.Concepts;
+const LABS=(window.SCN||[]).slice().sort((a,b)=>a.n-b.n);
+const cardDom=c=>+String(c.ts[0])[0];
+const cardBy=(n,id)=>(C.cards[n]||[]).find(c=>c.id===id);
+
+/* Rebuild the practice-set option order exactly as practice.html does, so saved picks can be scored. */
+const SETS=PS.map(s=>({n:s.n,set:s.set,key:`cca-ps-${s.n}${s.set}`,qs:s.qs.map((q,qi)=>{
+ const k=q[3]||1;let h=2166136261;for(const ch of `${s.n}${s.set}${qi}${q[1]}`){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}
+ let t=h>>>0;const rnd=()=>{t=(t+0x6D2B79F5)>>>0;let r=Math.imul(t^(t>>>15),1|t);r^=r+Math.imul(r^(r>>>7),61|r);return ((r^(r>>>14))>>>0)/4294967296};
+ const idx=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(rnd()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+ return {ts:q[0],right:idx.map((v,i)=>v<k?i:-1).filter(i=>i>=0)};
+})}));
+const isRight=(right,a)=>Array.isArray(a)&&a.length===right.length&&right.every(r=>a.includes(r));
+
+const KEYS=['cca-fund-quiz','cca-mock-hist',...LABS.map(s=>`cca-s${s.n}-quiz`),...SETS.map(s=>s.key)];
+const store={};KEYS.forEach(k=>store[k]=Progress.get(k,k==='cca-mock-hist'?[]:{}));
+
+/* One record per scored answer: {src, n (scenario or 0), d (domain), card ('n:id' or ''), ok} */
+function collect(){
+ const R=[];
+ const fq=store['cca-fund-quiz']||{};
+ Object.entries(fq).forEach(([i,p])=>{const q=FQS[i];if(q)R.push({src:'fund',n:0,d:FSTEP_DOM[q[0]],card:'',ok:p===q[3]})});
+ LABS.forEach(s=>{const A=store[`cca-s${s.n}-quiz`]||{};Object.entries(A).forEach(([i,p])=>{const q=s.quiz[i];if(!q||p==null)return;
+  const id=(C.lab[s.n]||[])[i],c=cardBy(s.n,id);R.push({src:'lab',n:s.n,d:c?cardDom(c):0,card:c?`${s.n}:${id}`:'',ok:p===q.a})})});
+ SETS.forEach(s=>{const A=store[s.key]||{};Object.entries(A).forEach(([i,a])=>{const q=s.qs[i];if(!q||!a||!a.length)return;
+  const c=C.forQuestion(s.n,q.ts);R.push({src:'ps'+s.set,n:s.n,d:+q.ts[0],card:c?`${s.n}:${c.id}`:'',ok:isRight(q.right,a)})})});
+ (store['cca-mock-hist']||[]).forEach(h=>(h.r||[]).forEach(([n,i,ok])=>{const raw=(MOCK.q[n]||[])[i];if(!raw)return;
+  const c=C.forQuestion(n,raw[0]);R.push({src:'mock',n,d:+raw[0][0],card:c?`${n}:${c.id}`:'',ok:!!ok})}));
+ return R;
+}
+const tally=rs=>{const c=rs.filter(r=>r.ok).length;return {n:rs.length,c,p:pc(c,rs.length)}};
+const verdict=p=>p==null?'<span class="verdict v-none">○ No answers yet</span>':p>=72?`<span class="verdict v-ok">▲ On track</span>`:p>=60?`<span class="verdict v-warn">● Borderline</span>`:`<span class="verdict v-bad">▼ Weak</span>`;
+
+function render(){
+ const R=collect(),all=tally(R),hist=(store['cca-mock-hist']||[]).slice().sort((a,b)=>a.id-b.id);
+ /* ---- readiness ---- */
+ const fundN=Object.keys(store['cca-fund-quiz']||{}).length,labN=R.filter(r=>r.src==='lab').length,psN=R.filter(r=>r.src.startsWith('ps')).length;
+ const avail=FQS.length+LABS.reduce((t,s)=>t+s.quiz.length,0)+SETS.reduce((t,s)=>t+s.qs.length,0);
+ const last=hist[hist.length-1],best=hist.reduce((m,h)=>Math.max(m,h.pct),0);
+ const doms=Object.keys(DOM).map(d=>{const t=tally(R.filter(r=>r.d==+d));return {d:+d,...t,prio:t.n?DOM[d][1]*(1-t.c/t.n):-1}});
+ const worst=doms.filter(x=>x.n).sort((a,b)=>b.prio-a.prio)[0];
+ $('kpis').innerHTML=`
+  <div class="kpi"><div class="lbl">Overall accuracy</div><div class="big">${all.p==null?'–':all.p+'%'}</div><div class="note">${all.c} of ${all.n} answers correct</div><div style="margin-top:6px">${verdict(all.p)}</div></div>
+  <div class="kpi"><div class="lbl">Practice coverage</div><div class="big">${fundN+labN+psN}<span style="font-size:.5em;opacity:.8"> / ${avail}</span></div><div class="note">fundamentals ${fundN}/${FQS.length} · labs ${labN}/36 · sets ${psN}/96</div></div>
+  <div class="kpi"><div class="lbl">Mock exams</div><div class="big">${last?last.pct+'%':'–'}</div><div class="note">${hist.length?`latest of ${hist.length} · best ${best}%`:'none finished yet'}</div><div style="margin-top:6px">${last?verdict(last.pct):''}</div></div>
+  <div class="kpi"><div class="lbl">Top priority (weight × gap)</div><div class="big" style="font-size:clamp(22px,2.4vw,28px)">${worst?'D'+worst.d+' · '+worst.p+'%':'–'}</div><div class="note">${worst?esc(DOM[worst.d][0])+` (${DOM[worst.d][1]}% of the exam)`:'answer a few questions first'}</div></div>`;
+
+ /* ---- domain bars, priority order ---- */
+ const order=doms.slice().sort((a,b)=>b.prio-a.prio||a.d-b.d);
+ $('doms').innerHTML=order.map(x=>{const srcs=['fund','lab','ps','mock'].map(s=>{const t=tally(R.filter(r=>r.d===x.d&&r.src.startsWith(s)));return t.n?`${{fund:'Fundamentals',lab:'Labs',ps:'Practice sets',mock:'Mock'}[s]} ${t.c}/${t.n}`:''}).filter(Boolean).join(' · ');
+  return `<div class="dom"><div class="name"><i style="background:var(--d${x.d})"></i><span>D${x.d} ${esc(DOM[x.d][0])} <small>· ${DOM[x.d][1]}%</small></span></div>
+  <div class="bar" role="img" aria-label="D${x.d}: ${x.p==null?'no answers':x.p+' percent correct'}"><i style="width:${x.p||0}%;background:var(--d${x.d})"></i><span class="pass" style="left:72%"></span></div>
+  <div class="pct">${x.p==null?'–':x.p+'%'}</div>
+  <div class="meta">${verdict(x.p)}<span>${x.n?`${x.c} of ${x.n} correct`:''}</span><span>${srcs}</span></div></div>`}).join('');
+
+ /* ---- scenario × source heatmap ---- */
+ const cols=[['lab','Lab',n=>`index.html#s${n}`],['psA','Set A',n=>`practice.html#${n}A`],['psB','Set B',n=>`practice.html#${n}B`],['mock','Mock',()=>'mock.html']];
+ const fill=p=>`color-mix(in srgb,var(--ok) ${Math.round(8+p*.42)}%,var(--card))`;
+ $('heat').innerHTML=`<table><thead><tr><th>Scenario</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${[1,2,3,4,5,6].map(n=>`<tr><th class="sc" scope="row"><b>${n}</b><span>${esc(NAMES[n])}</span></th>${cols.map(([src,lbl,href])=>{const t=tally(R.filter(r=>r.n===n&&r.src===src));
+   return t.n?`<td class="cell"><a href="${href(n)}" style="background:${fill(t.p)}" title="Scenario ${n}, ${lbl}: ${t.c} of ${t.n} correct"><span class="p">${t.p}%</span><small>${t.c}/${t.n}</small></a></td>`:`<td class="cell empty"><a href="${href(n)}" title="Scenario ${n}, ${lbl}: not started"><span class="p">–</span><small>start</small></a></td>`}).join('')}</tr>`).join('')}</tbody></table>`;
+ $('ramp').innerHTML=[0,25,50,75,100].map(p=>`<i style="background:${fill(p)}"></i>`).join('');
+
+ /* ---- weak concepts ---- */
+ const byCard={};R.forEach(r=>{if(r.card)(byCard[r.card]=byCard[r.card]||[]).push(r)});
+ const ranked=Object.entries(byCard).map(([k,rs])=>({k,...tally(rs)})).filter(x=>x.n>=2&&x.p<80).sort((a,b)=>a.p-b.p||b.n-a.n).slice(0,8);
+ $('wk').innerHTML=ranked.length?ranked.map((x,i)=>{const [n,id]=x.k.split(':'),c=cardBy(n,id),d=cardDom(c);
+  return `<div class="wk" style="--cc:var(--d${d})"><span class="rank">${i+1}</span><div><h4>${esc(c.t)}</h4><div class="sub2">Scenario ${n}: ${esc(NAMES[n])} · D${d} · task ${c.ts.join(', ')}</div></div>
+   <div class="acc"><b>${x.p}%</b><span class="sub2">${x.c}/${x.n}</span></div>
+   <div class="acts"><button class="btn primary" data-concept="${x.k}">Open the card</button><a class="btn" href="practice.html#${n}A">Practice set ${n}A</a><a class="btn" href="practice.html#${n}B">Set ${n}B</a><a class="btn" href="index.html#s${n}">Scenario ${n} lab</a></div></div>`}).join('')
+  :`<div class="emptybox">${R.length?'No concept below 80% yet (with at least two answers). Keep going: more answers make this list sharper.':'Nothing to rank yet. Answer a practice set or finish a mock exam and your weakest concepts will appear here.'}</div>`;
+ const all38=[];Object.entries(C.cards).forEach(([n,cs])=>cs.forEach(c=>all38.push([n,c])));
+ const untested=all38.filter(([n,c])=>!byCard[`${n}:${c.id}`]);
+ $('untested').innerHTML=untested.length?`<h3 style="font-size:19px;margin-bottom:4px">Not tested yet (${untested.length} of ${all38.length})</h3><p class="lead" style="font-size:14.5px">You have no answers on these, so they could be strengths or gaps. Read each card once.</p><div class="chips">${untested.map(([n,c])=>`<button class="cchip" data-concept="${n}:${c.id}">S${n} · ${esc(c.t)}</button>`).join('')}</div>`:'';
+
+ /* ---- mock trend ---- */
+ chart(hist);
+ $('mtable').innerHTML=hist.length?`<table><thead><tr><th>#</th><th>Date</th><th>Score</th><th>Scenarios</th><th>Time used</th></tr></thead><tbody>${hist.map((h,i)=>`<tr><td>${i+1}</td><td>${new Date(h.id).toLocaleDateString()}</td><td>${h.pct}% (${h.c}/60)</td><td>${(h.scn||[]).join(', ')}</td><td>${Math.round((h.used||0)/60000)} min</td></tr>`).join('')}</tbody></table>`:'<p class="lead">No finished attempts.</p>';
+
+ /* ---- next steps ---- */
+ const steps=[];
+ if(fundN<FQS.length&&all.n<20)steps.push(['Finish the fundamentals quiz',`${FQS.length-fundN} questions left. They check the building blocks every scenario uses.`,'fundamentals.html#qa','Open fundamentals']);
+ if(worst&&worst.p<80){const scs=[1,2,3,4,5,6].map(n=>({n,...tally(R.filter(r=>r.n===n&&r.d===worst.d))})).filter(x=>x.n).sort((a,b)=>a.p-b.p);
+  const sn=scs[0]?scs[0].n:1;steps.push([`Work on D${worst.d}: ${DOM[worst.d][0]}`,`It is ${DOM[worst.d][1]}% of the exam and you are at ${worst.p}%. Your lowest scenario there is ${sn} (${NAMES[sn]}).`,`practice.html#${sn}A`,`Practice set ${sn}A`])}
+ if(ranked[0]){const [n,id]=ranked[0].k.split(':');steps.push([`Reread “${cardBy(n,id).t}”`,`Your weakest concept at ${ranked[0].p}% over ${ranked[0].n} answers. Focus on the tempting-vs-right pair.`,null,'Open the card',ranked[0].k])}
+ const fresh=SETS.filter(s=>!Object.keys(store[s.key]||{}).length);
+ if(fresh.length)steps.push(['Start an untouched practice set',`${fresh.length} of 12 sets have no answers, for example ${fresh.slice(0,3).map(s=>s.n+s.set).join(', ')}.`,`practice.html#${fresh[0].n}${fresh[0].set}`,`Set ${fresh[0].n}${fresh[0].set}`]);
+ if(!hist.length&&all.n>=40)steps.push(['Take a timed mock exam','You have enough practice to get a meaningful baseline: 60 questions, 120 minutes.','mock.html','Start mock']);
+ else if(hist.length&&last.pct<80)steps.push(['Retake the mock after a review',`Latest ${last.pct}%. A score of 80% or more in practice gives you margin over the 72% pass mark.`,'mock.html','Mock exam']);
+ else if(hist.length)steps.push(['You are in range','Your latest mock is 80% or higher. Keep the weak concepts above warm and book the exam.','mock.html','Mock exam']);
+ if(!steps.length)steps.push(['Start with the fundamentals','Nine short steps explain the ideas the scenarios build on.','fundamentals.html','Open fundamentals']);
+ $('next').innerHTML=steps.slice(0,4).map(([t,p,href,lbl,concept])=>`<li><div><b>${esc(t)}</b><p>${esc(p)}</p>${concept?`<button class="btn primary" data-concept="${concept}">${lbl}</button>`:`<a class="btn primary" href="${href}">${lbl} &rarr;</a>`}</div></li>`).join('');
+}
+
+function chart(hist){
+ const el=$('chart');
+ if(!hist.length){el.innerHTML='<div class="emptybox">No finished mock exams yet. Your scores will plot here, against the 72% pass line.</div>';return}
+ const W=560,H=240,L=38,Rm=16,T=14,B=30,n=hist.length;
+ const x=i=>n===1?L+(W-L-Rm)/2:L+i*(W-L-Rm)/(n-1),y=p=>T+(100-p)*(H-T-B)/100;
+ const pts=hist.map((h,i)=>[x(i),y(h.pct)]);
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mock exam scores: ${hist.map(h=>h.pct+'%').join(', ')}">
+  <g class="grid">${[0,25,50,75,100].map(p=>`<line x1="${L}" x2="${W-Rm}" y1="${y(p)}" y2="${y(p)}"/><text class="ax" x="${L-8}" y="${y(p)+4}" text-anchor="end">${p}%</text>`).join('')}</g>
+  <line class="passl" x1="${L}" x2="${W-Rm}" y1="${y(72)}" y2="${y(72)}"/><text class="passt" x="${W-Rm}" y="${y(72)-6}" text-anchor="end">Pass 72%</text>
+  ${hist.map((h,i)=>`<text class="ax" x="${x(i)}" y="${H-8}" text-anchor="middle">${n>12&&i%2?'':'#'+(i+1)}</text>`).join('')}
+  <line class="xl" id="xl" y1="${T}" y2="${H-B}" x1="-10" x2="-10" visibility="hidden"/>
+  ${n>1?`<polyline class="ln" points="${pts.map(p=>p.join(',')).join(' ')}"/>`:''}
+  ${pts.map(p=>`<circle class="dot" cx="${p[0]}" cy="${p[1]}" r="5"/>`).join('')}
+  ${pts.map((p,i)=>`<rect class="hit" data-i="${i}" tabindex="0" x="${p[0]-Math.max(10,(W-L-Rm)/Math.max(n-1,1)/2)}" y="${T}" width="${2*Math.max(10,(W-L-Rm)/Math.max(n-1,1)/2)}" height="${H-T-B}"/>`).join('')}
+ </svg><div class="tip" id="tip" hidden></div>`;
+ const svg=el.querySelector('svg'),tip=$('tip'),xl=$('xl');
+ const show=i=>{const h=hist[i],p=pts[i],r=svg.getBoundingClientRect(),k=r.width/W;
+  xl.setAttribute('x1',p[0]);xl.setAttribute('x2',p[0]);xl.setAttribute('visibility','visible');
+  tip.innerHTML=`<b>Attempt ${i+1}: ${h.pct}%</b> (${h.c}/60)<br>${new Date(h.id).toLocaleDateString()} · scenarios ${(h.scn||[]).join(', ')}`;
+  tip.style.left=Math.min(Math.max(p[0]*k,90),r.width-90)+'px';tip.style.top=p[1]*k+'px';tip.hidden=false};
+ const hide=()=>{tip.hidden=true;xl.setAttribute('visibility','hidden')};
+ el.querySelectorAll('.hit').forEach(h=>{const i=+h.dataset.i;h.addEventListener('mouseenter',()=>show(i));h.addEventListener('focus',()=>show(i));h.addEventListener('mouseleave',hide);h.addEventListener('blur',hide)});
+}
+
+render();
+const onSync=(k,v)=>{store[k]=v||(k==='cca-mock-hist'?[]:{});render()};
+Progress.sync(KEYS.filter(k=>k!=='cca-mock-hist'),onSync);           // newest copy wins, like the pages that own these keys
+Progress.sync(['cca-mock-hist'],onSync,(a,b)=>[...new Map([...(b||[]),...(a||[])].map(h=>[h.id,h])).values()].sort((x,y)=>x.id-y.id)); // union by attempt, like mock.html
+</script>
+</body>
+</html>

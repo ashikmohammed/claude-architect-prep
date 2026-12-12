@@ -9,7 +9,7 @@ const check = (n, ts, where) => {
 window.PS.forEach(s => s.qs.forEach((q, i) => check(s.n, q[0], `practice ${s.n}${s.set} Q${i + 1}`)));
 for (const n in window.MOCK.q) window.MOCK.q[n].forEach((q, i) => check(+n, q[0], `mock S${n} Q${i + 1}`));
 const SCN = []; window.SCN = SCN;
-for (const d of require('fs').readdirSync(__dirname + '/../scenarios').sort()) require('../scenarios/' + d + '/scenario.js');
+for (const d of require('fs').readdirSync(__dirname + '/../scenarios').filter(d => /^\d\d-/.test(d)).sort()) require('../scenarios/' + d + '/scenario.js');
 SCN.forEach(s => s.quiz.forEach((q, i) => { const id = window.Concepts.lab[s.n][i]; if (!C[s.n].some(c => c.id === id)) bad.push(`lab ${s.n} Q${i + 1}: no card ${id}`); }));
 for (const n in C) C[n].forEach(c => {
   const used = window.PS.filter(s => s.n == n).some(s => s.qs.some(q => c.ts.includes(q[0]))) || window.MOCK.q[n].some(q => c.ts.includes(q[0])) || window.Concepts.lab[n].includes(c.id);

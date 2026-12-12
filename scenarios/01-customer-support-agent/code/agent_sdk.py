@@ -4,7 +4,7 @@ from claude_agent_sdk import (
     ClaudeAgentOptions, ClaudeSDKClient, HookMatcher,
     create_sdk_mcp_server, tool,
 )
-# crm, orders, payments, helpdesk, text_of: your backend helpers (stubbed)
+from backends import crm, orders, payments, helpdesk, text_of  # local mocks: swap in your systems
 
 REFUND_LIMIT = 500.00
 case_facts = {"customer_id": None, "verified": False}

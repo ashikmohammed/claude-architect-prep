@@ -1,0 +1,5 @@
+# Python packages for the runnable labs (python lab.py N). Versions the labs were run with.
+anthropic==2.20.0
+claude-agent-sdk==0.2.193
+mcp==2.3.0
+pydantic>=2.13

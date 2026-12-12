@@ -1,0 +1,15 @@
+{
+  "type": "result",
+  "subtype": "success",
+  "is_error": false,
+  "num_turns": 4,
+  "result": "Found 2 problems in src/api/refund.ts.",
+  "structured_output": {
+    "findings": [
+      {"file": "src/api/refund.ts", "line": 40, "severity": "high", "category": "bug",
+       "explanation": "amount is parsed with parseInt, so 12.50 becomes 12 and the customer is refunded 1200 cents instead of 1250"},
+      {"file": "src/api/refund.ts", "line": 45, "severity": "medium", "category": "bug",
+       "explanation": "the refund is issued before refundedCents is saved; a second request in between refunds twice"}
+    ]
+  }
+}

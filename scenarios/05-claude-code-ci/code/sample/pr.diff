@@ -1,0 +1,69 @@
+diff --git a/src/api/refund.ts b/src/api/refund.ts
+new file mode 100644
+index 0000000..3b18a2c
+--- /dev/null
++++ b/src/api/refund.ts
+@@ -0,0 +1,52 @@
++// PR #418 "Add refund endpoint" (sample diff for the lab)
++import { Router } from "express";
++import { db } from "../db";
++import { payments } from "../payments";
++import { requireUser } from "../auth";
++
++export const refunds = Router();
++
++type RefundRequest = {
++  orderId: string;
++  amount: string; // from the form, e.g. "12.50"
++  reason?: string;
++};
++
++async function loadOrder(orderId: string) {
++  const order = await db.orders.find(orderId);
++  if (!order) throw new Error(`order ${orderId} not found`);
++  return order;
++}
++
++function auditLog(userId: string, orderId: string, cents: number) {
++  return db.audit.insert({ userId, orderId, cents, at: new Date() });
++}
++
++refunds.post("/refunds", requireUser, async (req, res) => {
++  const body = req.body as RefundRequest;
++  const order = await loadOrder(body.orderId);
++
++  if (order.userId !== req.user.id) {
++    return res.status(403).json({ error: "not your order" });
++  }
++
++  if (order.refundedCents > 0) {
++    return res.status(409).json({ error: "already refunded" });
++  }
++
++  // Money is integer cents everywhere (see CLAUDE.md)
++  const requested = Number(body.amount);
++
++  const cents = parseInt(body.amount) * 100;
++  if (cents > order.totalCents) {
++    return res.status(400).json({ error: "more than the order total" });
++  }
++
++  const refund = await payments.refund(order.chargeId, cents);
++  await db.orders.update(order.id, { refundedCents: cents });
++  await auditLog(req.user.id, order.id, cents);
++
++  const note = body.reason ? `Refund: ${body.reason}` : `Refund of ${requested}`;
++  res.json({ refundId: refund.id, cents, note });
++});
+diff --git a/src/api/index.ts b/src/api/index.ts
+index 81c2d1e..a6f09b4 100644
+--- a/src/api/index.ts
++++ b/src/api/index.ts
+@@ -3,6 +3,7 @@ import { orders } from "./orders";
+ import { users } from "./users";
++import { refunds } from "./refund";
+ 
+ export const api = Router();
+ api.use(orders);
+ api.use(users);
++api.use(refunds);

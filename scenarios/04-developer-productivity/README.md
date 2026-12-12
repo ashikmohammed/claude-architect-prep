@@ -62,4 +62,22 @@ Practice questions with code for each answer: [`QUIZ.md`](QUIZ.md).
 | `scenario.js` | the lab's data: map, cases, tagged code, traps, quiz | |
 | `assets/` | 4 screenshots of the lab | |
 
-The code is a teaching implementation: backends are stubs and it has not been run against live services. Check SDK and CLI details against the version you install.
+## Run it
+
+From the repository root, after `pip install -r requirements.txt` (see [SETUP.md](../../SETUP.md)):
+
+```bash
+python lab.py 4 --dry-run   # no API key needed: local mocks, nothing sent to Claude
+python lab.py 4             # live, once ANTHROPIC_API_KEY is set
+```
+
+These files make the lab runnable. They are hand-written, not generated from `scenario.js`:
+
+| File | What it is |
+|---|---|
+| `code/run.py` | Run Scenario 4, developer productivity, against a local ticket system mock. |
+| `code/src/` | 3 sample files for the lab |
+| `code/tools/tickets.json` | the mock ticket system's data |
+| `code/tools/tickets_api.py` | A local mock of the ticket system client that tickets_server.py imports. |
+
+The code is a teaching implementation. What it calls besides Claude is a small local mock or sample; swap in your own. Check SDK and CLI details against the version you install.

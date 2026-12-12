@@ -1,0 +1,25 @@
+{
+  "components": [
+    {"name": "payments", "prefix": "PAY", "owner": "@ana"},
+    {"name": "web", "prefix": "WEB", "owner": "@li"},
+    {"name": "ops", "prefix": "OPS", "owner": "@sam"}
+  ],
+  "tickets": [
+    {"id": "PAY-142", "title": "Retries ignore maxAttempts for 3DS charges", "status": "open",
+     "component": "payments", "reporter": "ana", "assignee": null, "priority": "high",
+     "body": "3DS card charges retry until the 30s timeout instead of stopping after maxAttempts (3). threeDsPolicy in src/payments/retry.ts loops on a while(true).",
+     "linked_commits": [], "labels": ["bug", "payments"]},
+    {"id": "PAY-139", "title": "Show refund status on the order page", "status": "closed",
+     "component": "payments", "reporter": "li", "assignee": "ana", "priority": "medium",
+     "body": "Customers cannot see whether a refund was issued.", "linked_commits": ["4f2c9e1"],
+     "labels": ["feature"]},
+    {"id": "WEB-88", "title": "Checkout button misaligned on small screens", "status": "open",
+     "component": "web", "reporter": "sam", "assignee": "li", "priority": "low",
+     "body": "Below 360px the checkout button overlaps the total.", "linked_commits": [],
+     "labels": ["bug", "ui"]},
+    {"id": "OPS-17", "title": "Alert when the payment retry rate passes 5%", "status": "closed",
+     "component": "ops", "reporter": "ana", "assignee": "sam", "priority": "medium",
+     "body": "Page the on-call engineer when retries exceed 5% of charges for 10 minutes.",
+     "linked_commits": ["a81d330"], "labels": ["monitoring"]}
+  ]
+}

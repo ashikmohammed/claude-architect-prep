@@ -127,6 +127,7 @@ def route(inv, errors):  ⟦route⟧
 batch:{n:'batch.py',lang:'py',src:`from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
 from anthropic.types.messages.batch_create_params import Request
 from extract import client, SYSTEM, EXAMPLES
+from store import tonights_docs, save, resubmit  # your invoice store (a local mock here)
 import json
 INVOICE_JSON_SCHEMA = json.load(open("invoice_schema.json"))  # strict JSON schema of Invoice
 

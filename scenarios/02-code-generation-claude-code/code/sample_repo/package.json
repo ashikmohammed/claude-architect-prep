@@ -1,0 +1,14 @@
+{
+  "name": "acme-web-sample",
+  "private": true,
+  "type": "module",
+  "description": "A small sample project for the Scenario 2 lab",
+  "scripts": {
+    "test": "vitest run",
+    "lint": "prettier --check src"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "vitest": "^5.1.2"
+  }
+}

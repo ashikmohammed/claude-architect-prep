@@ -1,5 +1,6 @@
 # What the Agent SDK runs for you: the agentic loop on the Messages API
 import anthropic
+from loop_support import SYSTEM_PROMPT, TOOLS, execute, escalate  # agent_sdk.py's tools and hooks
 
 client = anthropic.Anthropic()
 

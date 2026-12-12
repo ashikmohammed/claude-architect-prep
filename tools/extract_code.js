@@ -35,6 +35,32 @@ const strip = s => s.replace(/<[^>]+>/g, '');
 const cell = s => strip(String(s)).replace(/\|/g, '\\|').replace(/\n/g, ' ');
 const outPath = n => n.replace(/^~\//, 'home/');
 
+// Files in code/ that scenario.js does not generate: mocks, fixtures and run.py.
+// A .py file is described by the first line of its docstring; a folder with no
+// generated files in it is one row.
+const SKIP = new Set(['STEP_MAP.md', '__pycache__', 'out', '.gitignore', 'node_modules']);
+const ABOUT = {
+  'invoice_schema.json': 'strict JSON schema of Invoice for batches, written by make_schema.py',
+  'tools/tickets.json': 'the mock ticket system\'s data',
+};
+function handWritten(codeDir, generated, rel = '') {
+  const rows = [];
+  for (const n of fs.readdirSync(path.join(codeDir, rel)).sort()) {
+    const r = rel ? `${rel}/${n}` : n;
+    if (SKIP.has(n) || generated.has(r)) continue;
+    const p = path.join(codeDir, r);
+    if (fs.statSync(p).isDirectory()) {
+      if ([...generated].some(g => g.startsWith(r + '/'))) { rows.push(...handWritten(codeDir, generated, r)); continue; }
+      const count = fs.readdirSync(p, { recursive: true }).filter(f => fs.statSync(path.join(p, f)).isFile()).length;
+      rows.push([`${r}/`, `${count} sample file${count === 1 ? '' : 's'} for the lab`]);
+      continue;
+    }
+    const m = n.endsWith('.py') && fs.readFileSync(p, 'utf8').match(/^"""(.+)/);
+    rows.push([r, m ? m[1].replace(/"""$/, '') : (ABOUT[r] || '')]);
+  }
+  return rows;
+}
+
 for (const s of ctx.window.SCN.sort((a, b) => a.n - b.n)) {
   const dir = path.join(scenDir, s.slug);
   const codeDir = path.join(dir, 'code');
@@ -94,7 +120,12 @@ for (const s of ctx.window.SCN.sort((a, b) => a.n - b.n)) {
   Object.values(parsed).forEach(f => { rd += `| [\`code/${outPath(f.n)}\`](code/${outPath(f.n)}) | ${FENCE[f.lang]} | ${f.lines.length} |\n`; });
   rd += `| \`scenario.js\` | the lab's data: map, cases, tagged code, traps, quiz | |\n`;
   if (assets.length) rd += `| \`assets/\` | ${assets.length} screenshots of the lab | |\n`;
-  rd += `\nThe code is a teaching implementation: backends are stubs and it has not been run against live services. Check SDK and CLI details against the version you install.\n`;
+  const extras = handWritten(codeDir, new Set(Object.values(parsed).map(f => outPath(f.n))));
+  if (extras.length) {
+    rd += `\n## Run it\n\nFrom the repository root, after \`pip install -r requirements.txt\` (see [SETUP.md](../../SETUP.md)):\n\n\`\`\`bash\npython lab.py ${s.n} --dry-run   # no API key needed: local mocks, nothing sent to Claude\npython lab.py ${s.n}             # live, once ANTHROPIC_API_KEY is set\n\`\`\`\n\nThese files make the lab runnable. They are hand-written, not generated from \`scenario.js\`:\n\n| File | What it is |\n|---|---|\n`;
+    extras.forEach(([name, what]) => { rd += `| \`code/${name}\` | ${cell(what)} |\n`; });
+  }
+  rd += `\nThe code is a teaching implementation. What it calls besides Claude is a small local mock or sample; swap in your own. Check SDK and CLI details against the version you install.\n`;
   fs.writeFileSync(path.join(dir, 'README.md'), rd);
 
   console.log(`S${s.n} ${s.slug}: ${Object.keys(s.files).length} code files, STEP_MAP.md, QUIZ.md, README.md`);

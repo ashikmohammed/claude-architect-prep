@@ -56,9 +56,29 @@ Practice questions with code for each answer: [`QUIZ.md`](QUIZ.md).
 | [`code/schema.py`](code/schema.py) | python | 30 |
 | [`code/extract.py`](code/extract.py) | python | 29 |
 | [`code/validate.py`](code/validate.py) | python | 24 |
-| [`code/batch.py`](code/batch.py) | python | 26 |
+| [`code/batch.py`](code/batch.py) | python | 27 |
 | [`code/audit.py`](code/audit.py) | python | 9 |
 | `scenario.js` | the lab's data: map, cases, tagged code, traps, quiz | |
 | `assets/` | 4 screenshots of the lab | |
 
-The code is a teaching implementation: backends are stubs and it has not been run against live services. Check SDK and CLI details against the version you install.
+## Run it
+
+From the repository root, after `pip install -r requirements.txt` (see [SETUP.md](../../SETUP.md)):
+
+```bash
+python lab.py 6 --dry-run   # no API key needed: local mocks, nothing sent to Claude
+python lab.py 6             # live, once ANTHROPIC_API_KEY is set
+```
+
+These files make the lab runnable. They are hand-written, not generated from `scenario.js`:
+
+| File | What it is |
+|---|---|
+| `code/examples.py` | The few-shot example extract.py sends before each document. |
+| `code/invoice_schema.json` | strict JSON schema of Invoice for batches, written by make_schema.py |
+| `code/invoices/` | 3 sample files for the lab |
+| `code/make_schema.py` | Write invoice_schema.json, the strict JSON schema batch.py sends, from schema.Invoice. |
+| `code/run.py` | Run Scenario 6, structured data extraction, on local sample invoices. |
+| `code/store.py` | A local mock of the invoice store that batch.py reads from and writes to. |
+
+The code is a teaching implementation. What it calls besides Claude is a small local mock or sample; swap in your own. Check SDK and CLI details against the version you install.

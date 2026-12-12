@@ -181,6 +181,7 @@ td.bad{color:var(--bad)}td.good{color:var(--ok);font-weight:600}
    <div><h2>Practice questions</h2><p class="lead">Written in the exam's scenario style. Pick an answer to see why it is right or wrong, with the code for both the tempting answer and the right one.</p></div>
    <div class="score"><b id="sc">0 / 0</b><span id="sct" class="lead">answered</span><button class="sbtn" id="reset">Reset</button></div>
   </div>
+  <p class="lead savestate" data-save-state style="font-size:14px;margin:8px 0 0"></p>
   <div class="quiz" id="quiz"></div>
  </div>
 </section>
@@ -193,6 +194,7 @@ td.bad{color:var(--bad)}td.good{color:var(--ok);font-weight:600}
  </div>
 </section>
 
+<script src="progress.js"></script>
 <script src="scenarios/01-customer-support-agent/scenario.js"></script>
 <script src="scenarios/02-code-generation-claude-code/scenario.js"></script>
 <script src="scenarios/03-multi-agent-research/scenario.js"></script>
@@ -215,7 +217,8 @@ SC.forEach(s=>{for(const k in s.files){const f=s.files[k];f.lines=f.src.split('\
 
 const hot=window.claude?.hot?.data??{};
 let cur=hot.cur??1,pos=hot.pos??{},ans=hot.ans??{},timer=null,file=null;
-SC.forEach(s=>{pos[s.n]=pos[s.n]||{ci:0,si:0};if(!ans[s.n]){try{ans[s.n]=JSON.parse(localStorage.getItem('cca-s'+s.n+'-quiz')||'{}')}catch(e){ans[s.n]={}}}});
+SC.forEach(s=>{pos[s.n]=pos[s.n]||{ci:0,si:0};if(!ans[s.n])ans[s.n]=Progress.get('cca-s'+s.n+'-quiz',{})});
+const saveLab=n=>Progress.set('cca-s'+n+'-quiz',ans[n]);
 window.claude?.hot?.snapshot?.(()=>({cur,pos,ans}));
 const S=()=>SC.find(s=>s.n===cur)||SC[0];
 const P=()=>pos[S().n];
@@ -310,10 +313,9 @@ function quiz(){
  <div><div class="lab good">${'ABCD'[q.a]}. The architect's answer in code</div><pre><code>${cd(q.good,q.gl)}</code></pre></div>
  <button class="jump" data-go="${i}">Watch it run in the demo ↑</button></div>`:''}</div>`}).join('');
  const n=Object.keys(A).length,r=Object.entries(A).filter(([i,a])=>sc.quiz[i]&&sc.quiz[i].a===a).length;
- $('sc').textContent=`${r} / ${n}`;$('sct').textContent=n===sc.quiz.length?`correct, all ${n} answered`:`correct of ${n} answered`;
- try{localStorage.setItem('cca-s'+sc.n+'-quiz',JSON.stringify(A))}catch(e){}}
-$('quiz').onclick=e=>{const g=e.target.closest('[data-go]');if(g){const [c,s]=S().quiz[g.dataset.go].go;goTo(c,s);return}const b=e.target.closest('.opt');if(b){ans[S().n][b.dataset.q]=+b.dataset.o;quiz();matrix()}};
-$('reset').onclick=()=>{ans[S().n]={};quiz();matrix()};
+ $('sc').textContent=`${r} / ${n}`;$('sct').textContent=n===sc.quiz.length?`correct, all ${n} answered`:`correct of ${n} answered`;}
+$('quiz').onclick=e=>{const g=e.target.closest('[data-go]');if(g){const [c,s]=S().quiz[g.dataset.go].go;goTo(c,s);return}const b=e.target.closest('.opt');if(b){ans[S().n][b.dataset.q]=+b.dataset.o;saveLab(S().n);quiz();matrix()}};
+$('reset').onclick=()=>{ans[S().n]={};saveLab(S().n);quiz();matrix()};
 function matrix(){
  $('mx').innerHTML=`<thead><tr><th>Scenario</th>${DK.map(k=>`<th title="${esc(D[k].n)}">${k}</th>`).join('')}<th>Practice</th><th></th></tr></thead><tbody>${SC.map(s=>{const A=ans[s.n],r=Object.entries(A).filter(([i,a])=>s.quiz[i]&&s.quiz[i].a===a).length;return `<tr class="${s.n===cur?'cur':''}"><td><b>${s.n}. ${esc(s.title)}</b><span class="idea">${esc(s.short)}</span></td>${DK.map(k=>`<td>${s.dom.includes(k)?`<span class="on" style="background:${col(k)}" aria-label="${k}"></span>`:''}</td>`).join('')}<td class="tally">${r} / ${s.quiz.length}</td><td><button class="show" data-n="${s.n}">${s.n===cur?'Open now':'Open lab'}</button></td></tr>`}).join('')}</tbody>`}
 $('mx').onclick=e=>{const b=e.target.closest('[data-n]');if(b){location.hash='s'+b.dataset.n;document.querySelector('.top').scrollIntoView({behavior:'smooth'})}};
@@ -325,7 +327,7 @@ function open(){
  const sc=S();document.title='CCA Scenario Lab';$('title').textContent=sc.title;$('sub').textContent=`Scenario ${sc.n} of 6. ${sc.sub}`;
  tabs();draw();render();study()}
 window.addEventListener('hashchange',open);
-if(SC.length)open();else $('sub').textContent='The scenario files did not load.';
+if(SC.length){open();Progress.sync(SC.map(s=>'cca-s'+s.n+'-quiz'),(k,v)=>{ans[+k.match(/\d/)[0]]=v||{};quiz();matrix()})}else $('sub').textContent='The scenario files did not load.';
 }
 </script>
 </body>

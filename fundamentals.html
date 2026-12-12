@@ -262,12 +262,14 @@ pre{margin:0;overflow-x:auto;padding:14px 16px;border-radius:12px;background:lig
    <div><h2>Questions with explanations</h2><p class="lead">Pick an answer. You will see why each option is right or wrong, and a link back to the step that explains it. Progress saves on this device.</p></div>
    <div class="score"><b id="sc">0 / 0</b><span class="lead" id="sct">answered</span><button class="sbtn" id="reset">Reset</button></div>
   </div>
+  <p class="lead savestate" data-save-state style="font-size:14px;margin:8px 0 0"></p>
   <div class="filters" id="filters" role="group" aria-label="Filter by step"></div>
   <div class="qs" id="qs"></div>
   <p class="note">Questions are written for study in the exam's style; they are not real exam questions. Domain weights follow public summaries of the exam guide.</p>
  </div>
 </section>
 
+<script src="progress.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -536,8 +538,8 @@ const QS=[
 ];
 
 let cur=1,timer=null;
-const seen=new Set(JSON.parse(localStorage.getItem('cca-fund-seen')||'[]'));
-let ans=JSON.parse(localStorage.getItem('cca-fund-quiz')||'{}');
+const seen=new Set(Progress.get('cca-fund-seen',[]));
+let ans=Progress.get('cca-fund-quiz',{});
 let filt=0;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -593,7 +595,7 @@ function detail(){
  $('stepname').textContent=`${cur}. ${s.t}`;
  $('prev').disabled=cur===1;$('next').textContent=cur===STEPS.length?'Scenarios ↓':'Next →';
 }
-function go(n){cur=Math.max(1,Math.min(STEPS.length,n));seen.add(cur);localStorage.setItem('cca-fund-seen',JSON.stringify([...seen]));if(!location.hash||/^#f\d$/.test(location.hash))history.replaceState(null,'','#f'+cur);stepsNav();diagram();detail()}
+function go(n){cur=Math.max(1,Math.min(STEPS.length,n));if(!seen.has(cur)){seen.add(cur);Progress.set('cca-fund-seen',[...seen])}if(!location.hash||/^#f\d$/.test(location.hash))history.replaceState(null,'','#f'+cur);stepsNav();diagram();detail()}
 $('prev').onclick=()=>go(cur-1);
 $('next').onclick=()=>cur===STEPS.length?$('scenarios').scrollIntoView({behavior:'smooth'}):go(cur+1);
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const r=$('top').getBoundingClientRect();if(r.bottom<80)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
@@ -638,12 +640,13 @@ function quiz(){
 $('qs').onclick=e=>{
  const r=e.target.closest('.rev');if(r){jump(+r.dataset.j);return}
  const o=e.target.closest('.opt');if(!o||o.disabled)return;
- const i=+o.closest('[data-q]').dataset.q;ans[i]=+o.dataset.o;localStorage.setItem('cca-fund-quiz',JSON.stringify(ans));quiz();
+ const i=+o.closest('[data-q]').dataset.q;ans[i]=+o.dataset.o;Progress.set('cca-fund-quiz',ans);quiz();
 };
-$('reset').onclick=()=>{ans={};localStorage.removeItem('cca-fund-quiz');quiz()};
+$('reset').onclick=()=>{ans={};Progress.set('cca-fund-quiz',ans);quiz()};
 
 const m=(location.hash||'').match(/^#f(\d)$/);
 stepsNav();cards();filters();quiz();go(m?+m[1]:1);
+Progress.sync(['cca-fund-quiz','cca-fund-seen'],(k,v)=>{if(k==='cca-fund-quiz'){ans=v||{};quiz()}else{(v||[]).forEach(n=>seen.add(n));stepsNav()}},(a,b)=>Array.isArray(a)?[...new Set([...a,...(b||[])])].sort((x,y)=>x-y):b);
 </script>
 </body>
 </html>

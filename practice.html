@@ -42,6 +42,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 .setb{font:600 14px Inter,sans-serif;text-align:left;border:1px solid rgba(230,245,200,.35);background:transparent;color:#e6f5c8;border-radius:10px;padding:8px 10px;cursor:pointer;min-height:56px;display:grid;gap:4px}
 .setb:hover{border-color:var(--lime)}
 .setb[aria-current]{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.setb em.new{font:700 10.5px Inter,sans-serif;font-style:normal;letter-spacing:.05em;text-transform:uppercase;background:var(--coral);color:#2a0d07;border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 .setb small{font:500 12.5px Inter,sans-serif;opacity:.85}
 .meter{height:5px;border-radius:3px;background:rgba(230,245,200,.18);overflow:hidden}
 .meter i{display:block;height:100%;background:var(--rail)}
@@ -98,8 +99,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
   <nav class="parts" aria-label="Pages">
    <a href="fundamentals.html">Fundamentals</a><a href="index.html">Scenario Lab</a><a href="practice.html" aria-current="page">Practice sets</a><a href="mock.html">Mock exam</a><a href="dashboard.html">Progress</a>
   </nav>
-  <h1>Practice sets: two per scenario</h1>
-  <p class="sub">96 questions in 12 sets of 8. Each question maps to a task statement in Anthropic’s official exam guide, and some ask you to pick two answers, as the real exam does. Your answers are saved, so you can stop and come back.</p>
+  <h1>Practice sets: four per scenario</h1>
+  <p class="sub"><span id="subcount">192 questions in 24 sets of 8</span>. Sets A and B are the originals; <b style="color:var(--lime)">Sets C and D are a separate, newer pair</b>, weighted toward D1, the largest exam domain. Each question maps to a task statement in Anthropic’s official exam guide, and some ask you to pick two answers, as the real exam does. Your answers are saved, so you can stop and come back.</p>
   <div class="grid" id="grid"></div>
   <div class="totals" id="totals"></div>
   <p class="note" data-save-state style="color:#b8d2c4"></p>
@@ -139,6 +140,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 
 <script src="progress.js"></script>
 <script src="practice/questions.js"></script>
+<script src="practice/more.js"></script>
 <script src="mock/questions.js"></script>
 <script src="concepts/cards.js"></script>
 <script>
@@ -166,9 +168,10 @@ function grid(){
  $('grid').innerHTML=[1,2,3,4,5,6].map(n=>{
   const ss=SETS.filter(s=>s.n===n);
   return `<div class="tile" ${cur.n===n?'data-cur':''}><h3><span class="num">${n}</span>${esc(NAMES[n])}</h3><div class="sets">${ss.map(s=>{const t=stats(s);
-   return `<button class="setb" data-k="${s.key}" ${s===cur?'aria-current="true"':''}><span>Set ${s.set}</span><small>${t.n?`${t.c} correct of ${t.n} answered`:'not started'}</small><span class="meter"><i style="width:${t.n/s.qs.length*100}%"></i></span></button>`}).join('')}</div></div>`}).join('');
+   return `<button class="setb" data-k="${s.key}" ${s===cur?'aria-current="true"':''}><span>Set ${s.set}${s.set>'B'?' <em class="new">new</em>':''}</span><small>${t.n?`${t.c} correct of ${t.n} answered`:'not started'}</small><span class="meter"><i style="width:${t.n/s.qs.length*100}%"></i></span></button>`}).join('')}</div></div>`}).join('');
  let n=0,c=0,done=0;SETS.forEach(s=>{const t=stats(s);n+=t.n;c+=t.c;if(t.n===s.qs.length)done++});
- $('totals').innerHTML=`<span><b>${n}</b>of 96 answered</span><span><b>${n?Math.round(c/n*100):0}%</b>correct</span><span><b>${done}</b>of 12 sets finished</span>`;
+ const nq=SETS.reduce((t,s)=>t+s.qs.length,0);$('subcount').textContent=`${nq} questions in ${SETS.length} sets of 8`;
+ $('totals').innerHTML=`<span><b>${n}</b>of ${nq} answered</span><span><b>${n?Math.round(c/n*100):0}%</b>correct</span><span><b>${done}</b>of ${SETS.length} sets finished</span>`;
 }
 $('grid').onclick=e=>{const b=e.target.closest('[data-k]');if(b){open(b.dataset.k,true)}};
 
@@ -224,9 +227,9 @@ function open(key,scroll){
 function step(d){const i=SETS.indexOf(cur);open(SETS[(i+d+SETS.length)%SETS.length].key,true)}
 $('prevset').onclick=()=>step(-1);$('nextset').onclick=()=>step(1);
 
-const m=(location.hash||'').match(/^#([1-6])([AB])$/);
+const m=(location.hash||'').match(/^#([1-6])([A-D])$/);
 open(m?`cca-ps-${m[1]}${m[2]}`:SETS[0].key,false);
-addEventListener('hashchange',()=>{const h=(location.hash||'').match(/^#([1-6])([AB])$/);if(h&&cur.key!==`cca-ps-${h[1]}${h[2]}`)open(`cca-ps-${h[1]}${h[2]}`,true)});
+addEventListener('hashchange',()=>{const h=(location.hash||'').match(/^#([1-6])([A-D])$/);if(h&&cur.key!==`cca-ps-${h[1]}${h[2]}`)open(`cca-ps-${h[1]}${h[2]}`,true)});
 Progress.sync(SETS.map(s=>s.key),(k,v)=>{ans[k]=v||{};render()});
 </script>
 </body>

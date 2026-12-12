@@ -221,6 +221,7 @@ footer{color:var(--mute);font-size:14px}
 <script src="progress.js"></script>
 <script src="fundamentals/questions.js"></script>
 <script src="practice/questions.js"></script>
+<script src="practice/more.js"></script>
 <script src="mock/questions.js"></script>
 <script src="mock/final.js"></script>
 <script src="concepts/cards.js"></script>
@@ -285,7 +286,7 @@ function render(){
  const worst=doms.filter(x=>x.n).sort((a,b)=>b.prio-a.prio)[0];
  $('kpis').innerHTML=`
   <div class="kpi"><div class="lbl">Overall accuracy</div><div class="big">${all.p==null?'–':all.p+'%'}</div><div class="note">${all.c} of ${all.n} answers correct</div><div style="margin-top:6px">${verdict(all.p)}</div></div>
-  <div class="kpi"><div class="lbl">Practice coverage</div><div class="big">${fundN+labN+psN}<span style="font-size:.5em;opacity:.8"> / ${avail}</span></div><div class="note">fundamentals ${fundN}/${FQS.length} · labs ${labN}/36 · sets ${psN}/96</div></div>
+  <div class="kpi"><div class="lbl">Practice coverage</div><div class="big">${fundN+labN+psN}<span style="font-size:.5em;opacity:.8"> / ${avail}</span></div><div class="note">fundamentals ${fundN}/${FQS.length} · labs ${labN}/36 · sets ${psN}/${SETS.reduce((t,s)=>t+s.qs.length,0)}</div></div>
   <div class="kpi"><div class="lbl">Mock exams</div><div class="big">${last?last.pct+'%':'–'}</div><div class="note">${hist.length?`latest of ${hist.length} · best ${best}%`:'none finished yet'}</div><div style="margin-top:6px">${last?verdict(last.pct):''}</div></div>
   <div class="kpi"><div class="lbl">Top priority (weight × gap)</div><div class="big" style="font-size:clamp(22px,2.4vw,28px)">${worst?'D'+worst.d+' · '+worst.p+'%':'–'}</div><div class="note">${worst?esc(DOM[worst.d][0])+` (${DOM[worst.d][1]}% of the exam)`:'answer a few questions first'}</div></div>`;
 
@@ -298,9 +299,11 @@ function render(){
   <div class="meta">${verdict(x.p)}<span>${x.n?`${x.c} of ${x.n} correct`:''}</span><span>${srcs}</span></div></div>`}).join('');
 
  /* ---- scenario × source heatmap ---- */
- const cols=[['lab','Lab',n=>`index.html#s${n}`],['psA','Set A',n=>`practice.html#${n}A`],['psB','Set B',n=>`practice.html#${n}B`],['mock','Mock',()=>'mock.html'],['final','Final',()=>'mock.html']];
+ const inCol=(rs,col)=>col==='psAB'?/^ps[AB]$/.test(rs):col==='psCD'?/^ps[CD]$/.test(rs):rs===col;
+ const firstOpen=(n,letters)=>{const s=SETS.find(x=>x.n===n&&letters.includes(x.set)&&Object.keys(store[x.key]||{}).length<x.qs.length);return s?s.set:letters[0]};
+ const cols=[['lab','Lab',n=>`index.html#s${n}`],['psAB','Sets A–B',n=>`practice.html#${n}${firstOpen(n,'AB')}`],['psCD','Sets C–D',n=>`practice.html#${n}${firstOpen(n,'CD')}`],['mock','Mock',()=>'mock.html'],['final','Final',()=>'mock.html']];
  const fill=p=>`color-mix(in srgb,var(--ok) ${Math.round(8+p*.42)}%,var(--card))`;
- $('heat').innerHTML=`<table><thead><tr><th>Scenario</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${[1,2,3,4,5,6].map(n=>`<tr><th class="sc" scope="row"><b>${n}</b><span>${esc(NAMES[n])}</span></th>${cols.map(([src,lbl,href])=>{const t=tally(R.filter(r=>r.n===n&&r.src===src));
+ $('heat').innerHTML=`<table><thead><tr><th>Scenario</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${[1,2,3,4,5,6].map(n=>`<tr><th class="sc" scope="row"><b>${n}</b><span>${esc(NAMES[n])}</span></th>${cols.map(([src,lbl,href])=>{const t=tally(R.filter(r=>r.n===n&&inCol(r.src,src)));
    return t.n?`<td class="cell"><a href="${href(n)}" style="background:${fill(t.p)}" title="Scenario ${n}, ${lbl}: ${t.c} of ${t.n} correct"><span class="p">${t.p}%</span><small>${t.c}/${t.n}</small></a></td>`:`<td class="cell empty"><a href="${href(n)}" title="Scenario ${n}, ${lbl}: not started"><span class="p">–</span><small>start</small></a></td>`}).join('')}</tr>`).join('')}</tbody></table>`;
  $('ramp').innerHTML=[0,25,50,75,100].map(p=>`<i style="background:${fill(p)}"></i>`).join('');
 
@@ -329,7 +332,7 @@ function render(){
   const sn=scs[0]?scs[0].n:1;steps.push([`Work on D${worst.d}: ${DOM[worst.d][0]}`,`It is ${DOM[worst.d][1]}% of the exam and you are at ${worst.p}%. Your lowest scenario there is ${sn} (${NAMES[sn]}).`,`practice.html#${sn}A`,`Practice set ${sn}A`])}
  if(ranked[0]){const [n,id]=ranked[0].k.split(':');steps.push([`Reread “${cardBy(n,id).t}”`,`Your weakest concept at ${ranked[0].p}% over ${ranked[0].n} answers. Focus on the tempting-vs-right pair.`,null,'Open the card',ranked[0].k])}
  const fresh=SETS.filter(s=>!Object.keys(store[s.key]||{}).length);
- if(fresh.length)steps.push(['Start an untouched practice set',`${fresh.length} of 12 sets have no answers, for example ${fresh.slice(0,3).map(s=>s.n+s.set).join(', ')}.`,`practice.html#${fresh[0].n}${fresh[0].set}`,`Set ${fresh[0].n}${fresh[0].set}`]);
+ if(fresh.length)steps.push(['Start an untouched practice set',`${fresh.length} of ${SETS.length} sets have no answers, for example ${fresh.slice(0,3).map(s=>s.n+s.set).join(', ')}.`,`practice.html#${fresh[0].n}${fresh[0].set}`,`Set ${fresh[0].n}${fresh[0].set}`]);
  if(!hist.some(h=>h.form==='final')&&new Date().toLocaleDateString('en-CA')>='2026-12-17')steps.push(['Take the final check','60 fresh questions that no other page uses. It gives the pass-chance estimate its most reliable evidence.','mock.html','Mock exam page']);
  if(!hist.length&&all.n>=40)steps.push(['Take a timed mock exam','You have enough practice to get a meaningful baseline: 60 questions, 120 minutes.','mock.html','Start mock']);
  else if(hist.length&&last.pct<80)steps.push(['Retake the mock after a review',`Latest ${last.pct}%. A score of 80% or more in practice gives you margin over the 72% pass mark.`,'mock.html','Mock exam']);
@@ -403,21 +406,21 @@ const PLAN=[
  ['2026-12-13','Baseline mock','2 h + 45 min',[
   ['m1','Mock exam 1, under exam conditions (120 min, no notes)','mock.html',()=>mocks()>=1],
   ['m1-rev','Review every wrong answer and open its concept card','mock.html',null]]],
- ['2026-12-14','D1 agents (27% of the exam)','2 h',[
+ ['2026-12-14','D1 agents (27% of the exam)','2½ h',[
   ['l1','Scenario 1 lab quiz','index.html#s1',()=>labDone(1)],['l3','Scenario 3 lab quiz','index.html#s3',()=>labDone(3)],
-  ...['1A','1B','3A','3B'].map(k=>['p'+k,`Practice set ${k}`,`practice.html#${k}`,()=>done(`cca-ps-${k}`,8)])]],
- ['2026-12-15','D3 Claude Code (20%)','2 h',[
+  ...['1A','1B','1C','3A','3B','3C'].map(k=>['p'+k,`Practice set ${k}`,`practice.html#${k}`,()=>done(`cca-ps-${k}`,8)])]],
+ ['2026-12-15','D3 Claude Code (20%)','2½ h',[
   ['l2','Scenario 2 lab quiz','index.html#s2',()=>labDone(2)],['l5','Scenario 5 lab quiz','index.html#s5',()=>labDone(5)],
-  ...['2A','2B','5A','5B'].map(k=>['p'+k,`Practice set ${k}`,`practice.html#${k}`,()=>done(`cca-ps-${k}`,8)]),
+  ...['2A','2B','2C','5A','5B','5C'].map(k=>['p'+k,`Practice set ${k}`,`practice.html#${k}`,()=>done(`cca-ps-${k}`,8)]),
   ['h1','Hands-on, 30 min: in a real repo, add CLAUDE.md, one .claude/rules file with paths, and one skill',null,null]]],
- ['2026-12-16','D2 tools and D4 output (38%)','2 h',[
+ ['2026-12-16','D2 tools and D4 output (38%)','2½ h',[
   ['l4','Scenario 4 lab quiz','index.html#s4',()=>labDone(4)],['l6','Scenario 6 lab quiz','index.html#s6',()=>labDone(6)],
-  ...['4A','4B','6A','6B'].map(k=>['p'+k,`Practice set ${k}`,`practice.html#${k}`,()=>done(`cca-ps-${k}`,8)]),
+  ...['4A','4B','4C','6A','6B','6C'].map(k=>['p'+k,`Practice set ${k}`,`practice.html#${k}`,()=>done(`cca-ps-${k}`,8)]),
   ['h2','Hands-on, 30 min: run the lab 4 MCP server or the lab 6 extraction (see SETUP.md)',null,null]]],
- ['2026-12-17','Weak areas and mock 2','2½ h',[
+ ['2026-12-17','Set D and weak areas','2 h',[
+  ...['1D','2D','3D','4D','5D','6D'].map(k=>['p'+k,`Practice set ${k} (new)`,`practice.html#${k}`,()=>done(`cca-ps-${k}`,8)]),
   ['w1','Open every card in “Weakest core concepts” and reread its tempting-vs-right pair','#weak',null],
-  ['w2','Read every card in “Not tested yet”','#weak',null],
-  ['m2','Mock exam 2','mock.html',()=>mocks()>=2]]],
+  ['w2','Read every card in “Not tested yet”','#weak',null]]],
  ['2026-12-18','Final check','2 h + 45 min',[
   ['fc','Final check: 60 fresh questions, exam conditions','mock.html',()=>(store['cca-mock-hist']||[]).some(h=>h.form==='final')],
   ['fc-rev','Review every wrong answer and its concept card','mock.html',null],

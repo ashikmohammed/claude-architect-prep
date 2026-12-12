@@ -1,0 +1,44 @@
+# Checks the scenario data, the lab code and the app on every push and pull request.
+# Needs no secrets: nothing here calls the Claude API or any live service.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          pip install ruff pyyaml
+          shellcheck --version
+
+      - name: Scenario data
+        run: node tools/check_scenarios.js
+
+      - name: Lab code
+        run: node tools/check_lab_code.js
+
+      - name: App smoke test
+        run: node tests/app_smoke.js

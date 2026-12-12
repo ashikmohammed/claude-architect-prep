@@ -47,7 +47,10 @@ cca-prep/
 ├── index.html                  the app: one engine for all six labs (#s1 … #s6)
 ├── tools/
 │   ├── check_scenarios.js      checks every lab's data (stations, highlights, links)
+│   ├── check_lab_code.js       checks generated files are current; lints Python, shell, JSON, YAML
 │   └── extract_code.js         writes code/, STEP_MAP.md, QUIZ.md, README.md per lab
+├── tests/
+│   └── app_smoke.js            browser test: walks every step, checks highlights and quizzes
 └── scenarios/
     └── 0N-<name>/
         ├── scenario.js         the lab's data: map, cases, tagged code, traps, quiz
@@ -65,5 +68,13 @@ cca-prep/
   node tools/extract_code.js      # regenerate code/, STEP_MAP.md, QUIZ.md, README.md
   ```
 - Open `index.html` in a browser to use the labs offline; add `#s3` to open Scenario 3.
+- Before pushing, run the same checks CI runs (no API key needed):
+  ```bash
+  npm install && npx playwright install chromium   # once
+  pip install ruff pyyaml                          # once; shellcheck from your package manager
+  npm test   # scenario data, lab code, then a browser walk through all 112 steps
+  ```
+  `check_lab_code.js` skips a lint tool that isn't installed locally; in CI every check must run.
+  The **Checks** workflow (`.github/workflows/checks.yml`) runs on every push to `main` and every PR.
 - The code is a teaching implementation. Backends are stubs and nothing has been run
   against live services; check SDK and CLI details against the versions you install.

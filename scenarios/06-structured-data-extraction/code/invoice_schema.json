@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "Category": {
+      "enum": [
+        "goods",
+        "services",
+        "other"
+      ],
+      "title": "Category"
+    },
+    "LineItem": {
+      "type": "object",
+      "title": "LineItem",
+      "properties": {
+        "description": {
+          "type": "string",
+          "title": "Description"
+        },
+        "quantity": {
+          "type": "number",
+          "title": "Quantity"
+        },
+        "unit_price": {
+          "type": "number",
+          "title": "Unit Price"
+        },
+        "amount": {
+          "type": "number",
+          "title": "Amount"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "quantity",
+        "unit_price",
+        "amount"
+      ]
+    }
+  },
+  "type": "object",
+  "title": "Invoice",
+  "properties": {
+    "vendor": {
+      "type": "string",
+      "title": "Vendor"
+    },
+    "invoice_number": {
+      "type": "string",
+      "title": "Invoice Number"
+    },
+    "issue_date": {
+      "type": "string",
+      "description": "YYYY-MM-DD",
+      "title": "Issue Date"
+    },
+    "po_number": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "null if the document has no PO number\n\n{default: None}",
+      "title": "Po Number"
+    },
+    "category": {
+      "$ref": "#/$defs/Category"
+    },
+    "category_detail": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Category Detail",
+      "description": "{default: None}"
+    },
+    "line_items": {
+      "type": "array",
+      "title": "Line Items",
+      "items": {
+        "$ref": "#/$defs/LineItem"
+      }
+    },
+    "subtotal": {
+      "type": "number",
+      "title": "Subtotal"
+    },
+    "tax": {
+      "type": "number",
+      "title": "Tax"
+    },
+    "total": {
+      "type": "number",
+      "title": "Total"
+    },
+    "stated_total_page": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Stated Total Page",
+      "description": "{default: None}"
+    },
+    "low_confidence_fields": {
+      "type": "array",
+      "description": "fields you could not read with certainty",
+      "title": "Low Confidence Fields",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "vendor",
+    "invoice_number",
+    "issue_date",
+    "category",
+    "line_items",
+    "subtotal",
+    "tax",
+    "total"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "A-4471": {
+    "order_id": "A-4471", "customer_id": "C-3120", "item": "Blender, 1.5 L", "amount": 89.00,
+    "status": "delivered", "carrier_status": "delivered", "placed": 1795824000,
+    "payment_method": "card", "simulate_timeouts": 1
+  },
+  "B-9902": {
+    "order_id": "B-9902", "customer_id": "C-5874", "item": "Laptop, 14 inch", "amount": 1240.00,
+    "status": "delivered", "carrier_status": "delivered", "delivered_at": "2026-12-04",
+    "placed": 1795737600, "payment_method": "card", "simulate_timeouts": 0
+  },
+  "C-1188": {
+    "order_id": "C-1188", "customer_id": "C-6002", "item": "Desk lamp", "amount": 34.50,
+    "status": "in_transit", "carrier_status": "in_transit", "placed": 1796515200,
+    "payment_method": "card", "simulate_timeouts": 0
+  }
+}

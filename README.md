@@ -45,15 +45,19 @@ Every lab has the same five parts:
 ```
 cca-prep/
 ├── index.html                  the app: one engine for all six labs (#s1 … #s6)
+├── lab.py                      runs a lab's code: python lab.py N [--dry-run]
+├── requirements.txt            Python packages for the runnable labs
 ├── tools/
 │   ├── check_scenarios.js      checks every lab's data (stations, highlights, links)
-│   └── extract_code.js         writes code/, STEP_MAP.md, QUIZ.md, README.md per lab
+│   ├── extract_code.js         writes code/, STEP_MAP.md, QUIZ.md, README.md per lab
+│   └── labkit.py               small helpers the run.py files share
 └── scenarios/
     └── 0N-<name>/
         ├── scenario.js         the lab's data: map, cases, tagged code, traps, quiz
         ├── README.md           cases, concepts → code, traps, files (generated)
         ├── QUIZ.md             questions with tempting vs architect code (generated)
-        ├── code/               the implementation as real files + STEP_MAP.md (generated)
+        ├── code/               the implementation as real files + STEP_MAP.md (generated),
+        │                       plus run.py, local mocks and sample data (hand-written)
         └── assets/             screenshots: demo, code panel, traps, quiz
 ```
 
@@ -65,5 +69,7 @@ cca-prep/
   node tools/extract_code.js      # regenerate code/, STEP_MAP.md, QUIZ.md, README.md
   ```
 - Open `index.html` in a browser to use the labs offline; add `#s3` to open Scenario 3.
-- The code is a teaching implementation. Backends are stubs and nothing has been run
-  against live services; check SDK and CLI details against the versions you install.
+- Run any lab's code with one command: `python lab.py 3 --dry-run` needs no API key;
+  `python lab.py 3` calls Claude once `ANTHROPIC_API_KEY` is set. See [SETUP.md](SETUP.md).
+- The code is a teaching implementation. The CRM, payments, ticket API and invoice store
+  are small local mocks; check SDK and CLI details against the versions you install.

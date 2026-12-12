@@ -1,0 +1,16 @@
+NORDIC PAPER AB                                  INVOICE
+Industrigatan 4, 211 20 Malmo, Sweden            Invoice no: 8841
+                                                 Date: 2026-12-01
+Bill to: Acme Office Supplies Ltd                PO number: PO-55120
+
+Description                     Qty    Unit price      Amount
+A4 copy paper, 80 g (box)        100         8.40      840.00
+A3 copy paper, 80 g (box)         25        16.00      400.00
+                                              Subtotal   1,240.00
+                                              VAT 25%      310.00
+                                              TOTAL      1,550.00
+
+Page 1 of 2
+----------------------------------------------------------------
+Page 2 of 2
+Payment terms: 30 days net. Bank: SE45 5000 0000 0583 9825 7466

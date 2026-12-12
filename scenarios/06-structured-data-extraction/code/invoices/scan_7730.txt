@@ -1,0 +1,12 @@
+[scanned, two pages]
+Page 1
+BRIGHT SPARK ELECTRICAL LTD           Invoice 7730     Date: 2026-12-05
+Customer PO: PO-55407
+
+Description                    Qty   Unit     Amount
+Rewire meeting room              1   900.00   900.00
+LED panels                      12    45.00   540.00
+                                    Subtotal 1,440.00
+Page 2
+                                    VAT        2?8.00   <- printed over a fold, hard to read
+                                    Total    1,728.00

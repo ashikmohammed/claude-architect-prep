@@ -522,7 +522,7 @@ from claude_agent_sdk import (
     ClaudeAgentOptions, ClaudeSDKClient, HookMatcher,
     create_sdk_mcp_server, tool,
 )
-# crm, orders, payments, helpdesk, text_of: your backend helpers (stubbed)
+from backends import crm, orders, payments, helpdesk, text_of  # local mocks: swap in your systems
 
 REFUND_LIMIT = 500.00  ⟦limit⟧
 case_facts = {"customer_id": None, "verified": False}  ⟦facts⟧
@@ -637,6 +637,7 @@ async def handle(message):
    "lang": "py",
    "src": `# What the Agent SDK runs for you: the agentic loop on the Messages API
 import anthropic
+from loop_support import SYSTEM_PROMPT, TOOLS, execute, escalate  # agent_sdk.py's tools and hooks
 
 client = anthropic.Anthropic()
 

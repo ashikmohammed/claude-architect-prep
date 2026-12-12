@@ -1,0 +1,6 @@
+[
+  {"id": "C-3120", "email": "m.chen@example.com", "name": "Mei Chen", "verified": true},
+  {"id": "C-5874", "email": "j.ortiz@example.com", "name": "Jordan Ortiz", "verified": true},
+  {"id": "C-6002", "email": "s.patel@example.com", "name": "Sam Patel", "verified": true},
+  {"id": "C-9001", "email": "new.user@example.com", "name": "Unconfirmed account", "verified": false}
+]

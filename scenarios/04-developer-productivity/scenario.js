@@ -57,7 +57,7 @@ Edit   old_string="const threeDsPolicy = {\\n  maxAttempts: 3"   # add context  
 server:{n:'tools/tickets_server.py',lang:'py',src:`import json
 from mcp.server.mcpserver import MCPServer          # mcp >= 2 (was FastMCP in 1.x)
 from mcp.server.mcpserver.exceptions import ToolError
-from tickets_api import api  # your ticket system client (stubbed)
+from tickets_api import api  # your ticket system client (a local mock here)
 
 mcp = MCPServer("tickets")
 

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCA Mock Exam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same system as the other pages. Exam view: a sticky bar with the clock, one question at a time,
+   a 60-cell question map grouped by scenario. Results: score, domain bars, full review. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e6eeea);--mute:light-dark(#50615b,#9db0a9);--line:light-dark(#dbe2de,#25322e);--panel:light-dark(#f2f5f1,#15201c);--card:light-dark(#ffffff,#111a17);--top:light-dark(#00463c,#062a24);--lime:#e6f5c8;--rail:#c7ec7f;--coral:#ff6f59;--ok:light-dark(#0b7a50,#5fd39b);--bad:light-dark(#c4361f,#ff8a76);
+--d1:light-dark(#0f8f62,#47cf96);--d2:light-dark(#2a62d6,#7aa6ff);--d3:light-dark(#b97500,#f2b84b);--d4:light-dark(#b8357f,#f08cc4);--d5:light-dark(#6a4be0,#ab98ff)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.4vw,50px)}
+h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:8px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:inherit}
+[hidden]{display:none!important}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--top);color:var(--lime)}
+.top .sub{color:#cfe3d7;max-width:68ch;margin-top:10px}
+.alt{background:var(--panel)}
+.lead{color:var(--mute);max-width:72ch}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.parts a{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid rgba(230,245,200,.35);color:#cfe3d7;display:inline-flex;align-items:center;text-decoration:none}
+.parts a:hover{border-color:var(--lime)}
+.parts a[aria-current]{background:var(--lime);color:#00463c;border-color:var(--lime)}
+button{font-family:Inter,sans-serif}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{font:600 15px Inter,sans-serif;min-height:46px;padding:0 20px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.go{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.btn.dark{background:var(--top);color:var(--lime);border-color:var(--top)}
+.btn.ghost{background:transparent;color:var(--lime);border-color:rgba(230,245,200,.45)}
+/* start */
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:22px 0}
+@media(max-width:720px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fact{border:1px solid rgba(230,245,200,.25);border-radius:12px;padding:12px 14px}
+.fact b{display:block;font:700 26px "Inter Tight",Inter,sans-serif;color:var(--lime)}
+.fact span{font-size:14px;color:#cfe3d7}
+.rules{color:#cfe3d7;padding-left:20px;margin:0 0 20px;max-width:72ch}
+.rules li{margin-bottom:6px}
+.startrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 13px Inter,sans-serif;color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+/* exam */
+.bar{position:sticky;top:0;z-index:5;background:var(--top);color:var(--lime);padding:10px max(5vw,16px);box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;justify-content:space-between}
+.clock{font:700 28px/1 "Inter Tight",Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.clock.low{color:var(--coral)}
+.prog{font:600 14px Inter,sans-serif;color:#cfe3d7}
+.pbar{height:6px;border-radius:3px;background:rgba(230,245,200,.2);overflow:hidden;width:min(260px,40vw)}
+.pbar i{display:block;height:100%;background:var(--rail)}
+.examgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+@media(max-width:900px){.examgrid{grid-template-columns:1fr}}
+.ctx{border-left:4px solid var(--top);background:var(--panel);border-radius:0 10px 10px 0;padding:12px 14px;margin-bottom:16px;font-size:15px}
+.ctx b{display:block;font:700 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.qmeta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:600 13px Inter,sans-serif;color:var(--mute);margin-bottom:10px}
+.multi{font:700 12px Inter,sans-serif;padding:3px 9px;border-radius:999px;background:var(--coral);color:#2a0c06}
+.stem{font-weight:600;font-size:18.5px;line-height:1.5;margin-bottom:16px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;text-align:left;font:16px/1.5 Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ok)}
+.opt .l{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--panel);font:700 13.5px Inter,sans-serif}
+.opt[aria-pressed=true]{border-color:var(--top);box-shadow:inset 0 0 0 1.5px var(--top);background:color-mix(in srgb,var(--top) 6%,var(--bg))}
+.opt[aria-pressed=true] .l{background:var(--top);color:var(--lime)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 9%,var(--bg))}
+.opt.right .l{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--bg))}
+.opt.wrong .l{background:var(--bad);color:#fff}
+.opt .why{display:block;font-size:14.5px;color:var(--mute);margin-top:4px}
+.qnav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:20px}
+.flag[aria-pressed=true]{border-color:var(--coral);color:var(--bad)}
+.map{position:sticky;top:90px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.map h3{font-size:15px;margin-bottom:8px}
+.grp{margin-bottom:10px}
+.grp small{display:block;font:600 12px Inter,sans-serif;color:var(--mute);margin-bottom:5px}
+.cells{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.cell{aspect-ratio:1;min-height:28px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 12px Inter,sans-serif;cursor:pointer;padding:0;position:relative}
+.cell.done{background:var(--top);color:var(--lime);border-color:var(--top)}
+.cell.flagged::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--coral)}
+.cell[aria-current]{outline:2.5px solid var(--coral);outline-offset:1px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* dialog */
+dialog{border:0;border-radius:16px;padding:24px;max-width:460px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,20,16,.55)}
+.drow{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+/* results */
+.big{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:flex-end;margin-top:18px}
+.big .pct{font:700 clamp(56px,9vw,88px)/1 "Inter Tight",Inter,sans-serif}
+.verdictbig{font:700 22px "Inter Tight",Inter,sans-serif;padding:6px 14px;border-radius:999px}
+.verdictbig.ok{background:var(--rail);color:#00463c}.verdictbig.no{background:var(--coral);color:#2a0c06}
+.kv{color:#cfe3d7;font-size:15px}.kv b{color:var(--lime)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+@media(max-width:820px){.cols{grid-template-columns:1fr}}
+.rbar{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;gap:4px 10px;margin-bottom:12px;font-size:15px}
+.rbar .track{grid-column:1/-1;height:12px;border-radius:6px;background:var(--line);overflow:hidden;position:relative}
+.rbar .track i{display:block;height:100%}
+.rbar .track .mark{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.5}
+.rbar .p{text-align:right;font-variant-numeric:tabular-nums}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.f{font:600 13.5px Inter,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:38px}
+.f[aria-pressed=true]{background:var(--top);color:var(--lime);border-color:var(--top)}
+.rq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.rq .stem{font-size:17px}
+.tag{font:600 12.5px Inter,sans-serif;color:var(--mute)}
+.res{font-weight:600;margin-top:10px}.res.ok{color:var(--ok)}.res.no{color:var(--bad)}
+.note{font-size:13.5px;color:var(--mute);margin-top:14px}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<div id="vStart">
+<header class="band top">
+ <div class="wrap">
+  <nav class="parts" aria-label="Pages"><a href="fundamentals.html">Fundamentals</a><a href="index.html">Scenario Lab</a><a href="practice.html">Practice sets</a><a href="mock.html" aria-current="page">Mock exam</a></nav>
+  <h1>Timed mock exam</h1>
+  <p class="sub">Built to the format in Anthropic’s exam guide: four scenarios drawn at random from the six, 15 questions each, two hours. No explanations until you finish, like the real thing. Every sitting draws a new mix from a bank of 90 questions that appear only here.</p>
+  <div class="facts">
+   <div class="fact"><b>60</b><span>questions</span></div>
+   <div class="fact"><b>120</b><span>minutes</span></div>
+   <div class="fact"><b>4 of 6</b><span>scenarios, random</span></div>
+   <div class="fact"><b>72%</b><span>rough target to pass</span></div>
+  </div>
+  <ul class="rules">
+   <li>Answer in any order. Use the question map to jump around and the flag to mark questions to revisit.</li>
+   <li>Some questions ask you to select two answers; they count only if both are right, so no partial credit.</li>
+   <li>The clock keeps running if you close the page. Your answers are saved as you go, so you can come back to the same sitting.</li>
+   <li>When time runs out, the exam is submitted automatically.</li>
+  </ul>
+  <div class="startrow">
+   <button class="btn go" id="start">Start a new mock exam</button>
+   <button class="btn ghost" id="resume" hidden>Resume your exam in progress</button>
+   <span class="kv" data-save-state></span>
+  </div>
+ </div>
+</header>
+<section class="band">
+ <div class="wrap">
+  <h2>Your past attempts</h2>
+  <div id="hist"><p class="lead">No attempts yet. Your scores will appear here.</p></div>
+  <p class="note">The real exam reports a scaled score from 100 to 1,000 with 720 to pass; the scaling is not public. Here you get your percentage correct, and 72% is only a rough target. Questions are original, written against the official guide’s task statements; none come from the real exam.</p>
+ </div>
+</section>
+</div>
+
+<!-- EXAM -->
+<div id="vExam" hidden>
+ <div class="bar"><div class="wrap">
+  <div><div class="clock" id="clock" role="timer" aria-live="off">2:00:00</div></div>
+  <div><div class="prog" id="prog"></div><div class="pbar"><i id="pfill"></i></div></div>
+  <button class="btn go" id="submit">Submit exam</button>
+ </div></div>
+ <section class="band" style="padding-top:28px">
+  <div class="wrap examgrid">
+   <div>
+    <div class="ctx" id="ctx"></div>
+    <div class="qmeta" id="qmeta"></div>
+    <div class="stem" id="stem"></div>
+    <div class="opts" id="opts"></div>
+    <div class="qnav">
+     <button class="btn" id="prev">&larr; Previous</button>
+     <button class="btn flag" id="flag" aria-pressed="false">Flag for review</button>
+     <button class="btn dark" id="next">Next &rarr;</button>
+    </div>
+   </div>
+   <aside class="map" aria-label="Question map">
+    <h3>Question map</h3>
+    <div id="cells"></div>
+    <div class="legend"><span><i style="background:var(--top)"></i>Answered</span><span><i style="background:var(--coral);border-radius:50%"></i>Flagged</span><span><i style="border:1px solid var(--line)"></i>Not answered</span></div>
+   </aside>
+  </div>
+ </section>
+</div>
+
+<!-- RESULTS -->
+<div id="vRes" hidden>
+<header class="band top">
+ <div class="wrap">
+  <nav class="parts" aria-label="Pages"><a href="fundamentals.html">Fundamentals</a><a href="index.html">Scenario Lab</a><a href="practice.html">Practice sets</a><a href="mock.html" aria-current="page">Mock exam</a></nav>
+  <h1>Your result</h1>
+  <div class="big" id="big"></div>
+ </div>
+</header>
+<section class="band">
+ <div class="wrap cols">
+  <div><h2>By domain</h2><p class="lead">The line marks 72%. Focus on the shortest bars. The real exam weights domains to the guide (D1 27%, D2 18%, D3 20%, D4 20%, D5 15%); here the mix follows the scenarios drawn, so a domain with only a few questions is a weak signal.</p><div id="rdom"></div></div>
+  <div><h2>By scenario</h2><p class="lead">The four scenarios this sitting drew.</p><div id="rscn"></div></div>
+ </div>
+</section>
+<section class="band alt">
+ <div class="wrap">
+  <h2>Review every question</h2>
+  <p class="lead">Right answers in green, your wrong picks in red, with the reason for each.</p>
+  <div class="filters" id="rfil"></div>
+  <div id="rlist"></div>
+  <div class="startrow" style="margin-top:10px"><button class="btn dark" id="again">Take another mock exam</button><a class="btn" href="practice.html" style="display:inline-flex;align-items:center;text-decoration:none">Practice sets</a></div>
+ </div>
+</section>
+</div>
+
+<dialog id="dlg"><h3 id="dlgT"></h3><p id="dlgB" class="lead" style="margin:0"></p><div class="drow"><button class="btn" id="dlgNo">Keep going</button><button class="btn dark" id="dlgYes">Submit now</button></div></dialog>
+
+<script src="progress.js"></script>
+<script src="mock/questions.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L='ABCD',DUR=120*60*1000,PASS=72;
+const DOM={1:['Agentic architecture & orchestration','--d1'],2:['Tool design & MCP integration','--d2'],3:['Claude Code configuration & workflows','--d3'],4:['Prompt engineering & structured output','--d4'],5:['Context management & reliability','--d5']};
+const NAMES={1:'Customer support resolution agent',2:'Code generation with Claude Code',3:'Multi-agent research system',4:'Developer productivity with Claude',5:'Claude Code for continuous integration',6:'Structured data extraction'};
+
+let cur=Progress.get('cca-mock-cur',null);   // attempt in progress or just finished
+let hist=Progress.get('cca-mock-hist',[]);    // finished attempts (summaries)
+let qi=0,tick=null,pending=[],rfilter='all';
+
+const rand=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* An attempt stores, per question: scenario, index in the bank, option order. */
+function newAttempt(){
+ const scn=shuffle([1,2,3,4,5,6]).slice(0,4).sort((a,b)=>a-b);
+ const items=[];scn.forEach(s=>shuffle(MOCK.q[s].map((_,i)=>i)).forEach(i=>items.push({s,i,p:shuffle([0,1,2,3])})));
+ const now=Date.now();
+ return {id:now,scn,items,ans:{},flags:{},start:now,end:now+DUR,done:null};
+}
+function Q(it){const raw=MOCK.q[it.s][it.i],k=raw[3]||1;
+ return {ts:raw[0],d:+raw[0][0],stem:raw[1],o:it.p.map(j=>raw[2][j]),right:it.p.map((j,pos)=>j<k?pos:-1).filter(x=>x>=0),k}}
+const isRight=(q,a)=>!!a&&a.length===q.right.length&&q.right.every(r=>a.includes(r));
+function save(){Progress.set('cca-mock-cur',cur)}
+
+function show(v){['vStart','vExam','vRes'].forEach(x=>$(x).hidden=x!==v);window.scrollTo(0,0)}
+
+/* ---------- start ---------- */
+function startView(){
+ clearInterval(tick);show('vStart');
+ $('resume').hidden=!(cur&&!cur.done);
+ if(cur&&!cur.done){const left=cur.end-Date.now();$('resume').textContent=left>0?`Resume your exam (${fmt(left)} left)`:'Finish your exam (time is up)'}
+ const h=[...hist].sort((a,b)=>b.id-a.id);
+ $('hist').innerHTML=h.length?`<div style="overflow-x:auto"><table><thead><tr><th>Date</th><th>Score</th><th>Result</th><th>Time used</th><th>Scenarios</th><th></th></tr></thead><tbody>${h.map(a=>`<tr><td>${new Date(a.id).toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}</td><td><b>${a.pct}%</b> <span class="lead">(${a.c}/60)</span></td><td class="${a.pct>=PASS?'pass':'fail'}">${a.pct>=PASS?'Above target':'Below target'}</td><td>${fmt(a.used)}</td><td>${a.scn.join(', ')}</td><td>${cur&&cur.id===a.id&&cur.done?'<button class="btn" data-review style="min-height:36px;padding:0 12px">Review</button>':''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="lead">No attempts yet. Your scores will appear here.</p>';
+}
+$('hist').onclick=e=>{if(e.target.closest('[data-review]'))resultsView()};
+$('start').onclick=()=>{
+ if(cur&&!cur.done){openDlg('Start over?','You have an exam in progress. Starting a new one discards it.','Discard and start',()=>{cur=newAttempt();save();qi=0;examView()});return}
+ cur=newAttempt();save();qi=0;examView();
+};
+$('resume').onclick=()=>{qi=firstUnanswered();examView()};
+function firstUnanswered(){const i=cur.items.findIndex((_,k)=>!cur.ans[k]);return i<0?0:i}
+
+/* ---------- exam ---------- */
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`};
+function examView(){
+ show('vExam');clearInterval(tick);
+ const t=()=>{const left=cur.end-Date.now();$('clock').textContent=fmt(left);$('clock').classList.toggle('low',left<10*60*1000);if(left<=0){finish(true)}};
+ t();tick=setInterval(t,1000);renderQ();
+}
+function renderQ(){
+ const it=cur.items[qi],q=Q(it),a=cur.ans[qi];
+ pending=a?[...a]:[];
+ const firstOfScn=cur.items.findIndex(x=>x.s===it.s);
+ $('ctx').innerHTML=`<b>Scenario ${cur.scn.indexOf(it.s)+1} of 4 · ${esc(NAMES[it.s])}</b>${esc(MOCK.intro[it.s])}`;
+ $('qmeta').innerHTML=`Question ${qi+1} of 60 · ${qi-firstOfScn+1} of 15 in this scenario${q.k>1?` <span class="multi">Select ${q.k}</span>`:''}`;
+ $('stem').textContent=q.stem;
+ drawOpts(q);
+ $('prev').disabled=qi===0;$('next').textContent=qi===59?'Review & submit':'Next →';
+ $('flag').setAttribute('aria-pressed',!!cur.flags[qi]);$('flag').textContent=cur.flags[qi]?'Flagged':'Flag for review';
+ const n=Object.keys(cur.ans).length;$('prog').textContent=`${n} of 60 answered`;$('pfill').style.width=n/60*100+'%';
+ cells();
+}
+function drawOpts(q){$('opts').innerHTML=q.o.map((o,j)=>`<button class="opt" data-o="${j}" aria-pressed="${pending.includes(j)}"><span class="l">${L[j]}</span><span>${esc(o[0])}</span></button>`).join('')}
+$('opts').onclick=e=>{
+ const b=e.target.closest('.opt');if(!b)return;const j=+b.dataset.o,q=Q(cur.items[qi]);
+ if(q.k===1)pending=pending[0]===j?[]:[j];
+ else{const at=pending.indexOf(j);if(at>=0)pending.splice(at,1);else{pending.push(j);if(pending.length>q.k)pending.shift()}}
+ if(pending.length===q.k)cur.ans[qi]=[...pending].sort();else delete cur.ans[qi];
+ save();drawOpts(q);
+ const n=Object.keys(cur.ans).length;$('prog').textContent=`${n} of 60 answered`;$('pfill').style.width=n/60*100+'%';cells();
+};
+function cells(){
+ $('cells').innerHTML=cur.scn.map((s,g)=>`<div class="grp"><small>${g+1}. ${esc(NAMES[s])}</small><div class="cells">${cur.items.map((it,k)=>it.s!==s?'':`<button class="cell${cur.ans[k]?' done':''}${cur.flags[k]?' flagged':''}" data-k="${k}" ${k===qi?'aria-current="true"':''} aria-label="Question ${k+1}${cur.ans[k]?', answered':''}${cur.flags[k]?', flagged':''}">${k+1}</button>`).join('')}</div></div>`).join('');
+}
+$('cells').onclick=e=>{const c=e.target.closest('[data-k]');if(c){qi=+c.dataset.k;renderQ()}};
+$('prev').onclick=()=>{if(qi>0){qi--;renderQ()}};
+$('next').onclick=()=>{if(qi<59){qi++;renderQ();window.scrollTo({top:0})}else askSubmit()};
+$('flag').onclick=()=>{if(cur.flags[qi])delete cur.flags[qi];else cur.flags[qi]=1;save();renderQ()};
+$('submit').onclick=askSubmit;
+document.addEventListener('keydown',e=>{
+ if($('vExam').hidden||$('dlg').open)return;
+ if(e.key==='ArrowRight'&&qi<59){qi++;renderQ()}else if(e.key==='ArrowLeft'&&qi>0){qi--;renderQ()}
+ else if(/^[a-dA-D1-4]$/.test(e.key)){const j='abcd1234'.indexOf(e.key.toLowerCase())%4;document.querySelector(`#opts [data-o="${j}"]`)?.click()}
+});
+function askSubmit(){
+ const n=Object.keys(cur.ans).length,f=Object.keys(cur.flags).length;
+ openDlg('Submit your exam?',`${n} of 60 answered${60-n?`, ${60-n} unanswered (they count as wrong)`:''}${f?`, ${f} flagged`:''}. You can’t change answers after submitting.`,'Submit now',()=>finish(false));
+}
+let dlgYes=null;
+function openDlg(t,b,yes,fn){$('dlgT').textContent=t;$('dlgB').textContent=b;$('dlgYes').textContent=yes;dlgYes=fn;$('dlg').showModal()}
+$('dlgNo').onclick=()=>$('dlg').close();
+$('dlgYes').onclick=()=>{$('dlg').close();dlgYes&&dlgYes()};
+
+function score(a){
+ let c=0;const dom={},scn={};
+ a.items.forEach((it,k)=>{const q=Q(it),ok=isRight(q,a.ans[k]);if(ok)c++;
+  (dom[q.d]=dom[q.d]||{n:0,c:0}).n++;if(ok)dom[q.d].c++;
+  (scn[it.s]=scn[it.s]||{n:0,c:0}).n++;if(ok)scn[it.s].c++;});
+ return {c,pct:Math.round(c/a.items.length*100),dom,scn};
+}
+function finish(timeUp){
+ if(cur.done)return;clearInterval(tick);
+ cur.done=Math.min(Date.now(),cur.end);cur.timeUp=timeUp;save();
+ const s=score(cur);
+ hist=[...hist.filter(h=>h.id!==cur.id),{id:cur.id,pct:s.pct,c:s.c,used:cur.done-cur.start,scn:cur.scn,dom:Object.fromEntries(Object.entries(s.dom).map(([k,v])=>[k,Math.round(v.c/v.n*100)]))}];
+ Progress.set('cca-mock-hist',hist);
+ rfilter='all';resultsView();
+}
+
+/* ---------- results ---------- */
+function resultsView(){
+ show('vRes');const s=score(cur),used=cur.done-cur.start,ok=s.pct>=PASS;
+ $('big').innerHTML=`<div class="pct">${s.pct}%</div><div><div class="verdictbig ${ok?'ok':'no'}">${ok?'Above the 72% target':'Below the 72% target'}</div><p class="kv" style="margin-top:10px"><b>${s.c}</b> of 60 correct · time used <b>${fmt(used)}</b>${cur.timeUp?' · time ran out':''}</p></div>`;
+ const bar=(label,v,col)=>{const p=Math.round(v.c/v.n*100);return `<div class="rbar"><span>${label}</span><span class="p"><b>${p}%</b> <small class="lead">${v.c}/${v.n}</small></span><span class="track"><i style="width:${p}%;background:${col}"></i><span class="mark" style="left:${PASS}%"></span></span></div>`};
+ $('rdom').innerHTML=Object.keys(DOM).filter(k=>s.dom[k]).map(k=>bar(`<b>D${k}</b> ${esc(DOM[k][0])}`,s.dom[k],`var(${DOM[k][1]})`)).join('');
+ $('rscn').innerHTML=cur.scn.map(n=>bar(`<b>${n}.</b> ${esc(NAMES[n])} <a href="practice.html#${n}A" class="lead" style="font-size:13.5px">practise</a>`,s.scn[n],'var(--top)')).join('');
+ review();
+}
+function review(){
+ const counts={all:60,wrong:0,flagged:0,blank:0};
+ cur.items.forEach((it,k)=>{const q=Q(it);if(!isRight(q,cur.ans[k]))counts.wrong++;if(cur.flags[k])counts.flagged++;if(!cur.ans[k])counts.blank++});
+ const F=[['all','All'],['wrong','Wrong or unanswered'],['flagged','Flagged'],['blank','Unanswered']];
+ $('rfil').innerHTML=F.map(([k,l])=>`<button class="f" data-f="${k}" aria-pressed="${rfilter===k}">${l} · ${counts[k]}</button>`).join('');
+ $('rlist').innerHTML=cur.items.map((it,k)=>{
+  const q=Q(it),a=cur.ans[k]||[],ok=isRight(q,cur.ans[k]);
+  if(rfilter==='wrong'&&ok||rfilter==='flagged'&&!cur.flags[k]||rfilter==='blank'&&cur.ans[k])return '';
+  return `<article class="rq"><div class="tag">Question ${k+1} · ${esc(NAMES[it.s])} · D${q.d} ${esc(DOM[q.d][0])} · task ${esc(q.ts)}${cur.flags[k]?' · flagged':''}${q.k>1?' · select '+q.k:''}</div>
+  <div class="stem" style="margin-top:6px">${esc(q.stem)}</div>
+  <div class="opts">${q.o.map((o,j)=>{const cls=q.right.includes(j)?'right':a.includes(j)?'wrong':'';return `<button class="opt ${cls}" disabled><span class="l">${L[j]}</span><span>${esc(o[0])}<span class="why">${esc(o[1])}</span></span></button>`}).join('')}</div>
+  <div class="res ${ok?'ok':'no'}">${ok?'Correct':cur.ans[k]?'Incorrect':'Not answered'}</div></article>`}).join('')||'<p class="lead">Nothing in this filter.</p>';
+}
+$('rfil').onclick=e=>{const b=e.target.closest('[data-f]');if(b){rfilter=b.dataset.f;review()}};
+$('again').onclick=()=>{cur=newAttempt();save();qi=0;examView()};
+
+/* ---------- boot ---------- */
+function route(){
+ if(cur&&!cur.done){if(Date.now()>=cur.end){finish(true);return}startView()}
+ else startView();
+}
+route();
+Progress.sync(['cca-mock-cur','cca-mock-hist'],(k,v)=>{
+ if(k==='cca-mock-hist'){hist=v||[];if(!$('vStart').hidden)startView()}
+ else{const wasExam=!$('vExam').hidden;cur=v;if(wasExam&&cur&&!cur.done){renderQ()}else if(!$('vStart').hidden)startView()}
+},(local,cloud)=>{
+ if(Array.isArray(local)){const m=new Map();[...(cloud||[]),...local].forEach(h=>m.set(h.id,h));return [...m.values()]}
+ // current attempt: prefer the one started later; if the same attempt, keep the copy with more answers
+ if(!local)return cloud;if(!cloud)return local;
+ if(local.id!==cloud.id)return local.id>cloud.id?local:cloud;
+ if(!!local.done!==!!cloud.done)return local.done?local:cloud;
+ return Object.keys(local.ans).length>=Object.keys(cloud.ans).length?local:cloud;
+});
+</script>
+</body>
+</html>

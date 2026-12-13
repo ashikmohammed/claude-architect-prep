@@ -79,3 +79,7 @@ cca-prep/
 - Open `index.html` in a browser to use the labs offline; add `#s3` to open Scenario 3.
 - The code is a teaching implementation. Backends are stubs and nothing has been run
   against live services; check SDK and CLI details against the versions you install.
+
+## Notes
+
+Cases are invented for study, and backends in the code are stubs. Domain names and weights are taken from Anthropic's official exam guide (v1.0, July 2026), which may change without notice; confirm them against the current official guide.

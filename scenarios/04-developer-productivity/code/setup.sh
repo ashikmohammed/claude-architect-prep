@@ -1,3 +1,6 @@
+# Exam D2. --scope project writes .mcp.json and belongs in git.
+# --scope user stays on one machine. The token is exported into the
+# environment; the config file only names the variable.
 # Project scope: written to .mcp.json and shared with the team via git
 claude mcp add --scope project tickets -- python tools/tickets_server.py
 

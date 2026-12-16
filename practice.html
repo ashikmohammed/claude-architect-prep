@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Same system as the Scenario Lab and Fundamentals: deep green band, lime highlights, domain colours. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e6eeea);--mute:light-dark(#50615b,#9db0a9);--line:light-dark(#dbe2de,#25322e);--panel:light-dark(#f2f5f1,#15201c);--card:light-dark(#ffffff,#111a17);--top:light-dark(#00463c,#062a24);--lime:#e6f5c8;--rail:#c7ec7f;--coral:#ff6f59;--ok:light-dark(#0b7a50,#5fd39b);--bad:light-dark(#c4361f,#ff8a76);
---d1:light-dark(#0f8f62,#47cf96);--d2:light-dark(#2a62d6,#7aa6ff);--d3:light-dark(#b97500,#f2b84b);--d4:light-dark(#b8357f,#f08cc4);--d5:light-dark(#6a4be0,#ab98ff)}
+:root{color-scheme:light;--bg:#ffffff;--ink:#10201c;--mute:#50615b;--line:#d5e0db;--panel:#f4f7f5;--card:#ffffff;--top:#0c6a56;--lime:#e4f3c4;--rail:#c7ec7f;--coral:#e85d4c;--ok:#0b7a50;--bad:#c4361f;
+--d1:#0f8f62;--d2:#2a62d6;--d3:#b97500;--d4:#b8357f;--d5:#6a4be0}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -21,34 +21,34 @@ p{margin:0 0 12px}
 a{color:inherit}
 .band{padding-block:clamp(28px,4vw,52px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1100px;margin:0 auto}
-.top{background:var(--top);color:var(--lime)}
-.top .sub{color:#cfe3d7;max-width:68ch;margin-top:10px}
+.top{background:#f6faf8;color:var(--ink);box-shadow:inset 0 -1px 0 var(--line)}
+.top .sub{color:var(--mute);max-width:68ch;margin-top:10px}
 .alt{background:var(--panel)}
 .lead{color:var(--mute);max-width:72ch}
 .parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
-.parts a{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid rgba(230,245,200,.35);color:#cfe3d7;display:inline-flex;align-items:center;text-decoration:none}
-.parts a:hover{border-color:var(--lime)}
-.parts a[aria-current]{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.parts a{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.parts a:hover{border-color:var(--top)}
+.parts a[aria-current]{background:var(--lime);color:#0a3d34;border-color:#b6dc74}
 button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 /* overview grid */
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
 @media(max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}}
-.tile{background:rgba(230,245,200,.06);border:1px solid rgba(230,245,200,.22);border-radius:14px;padding:14px 14px 12px}
-.tile[data-cur]{border-color:var(--lime);background:rgba(230,245,200,.12)}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px}
+.tile[data-cur]{border-color:var(--top);background:#f3faf6}
 .tile h3{font-size:16.5px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
 .tile h3 .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--lime);color:#00463c;font:700 13px Inter,sans-serif;flex:none}
 .sets{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.setb{font:600 14px Inter,sans-serif;text-align:left;border:1px solid rgba(230,245,200,.35);background:transparent;color:#e6f5c8;border-radius:10px;padding:8px 10px;cursor:pointer;min-height:56px;display:grid;gap:4px}
-.setb:hover{border-color:var(--lime)}
+.setb{font:600 14px Inter,sans-serif;text-align:left;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 10px;cursor:pointer;min-height:56px;display:grid;gap:4px}
+.setb:hover{border-color:var(--top)}
 .setb[aria-current]{background:var(--lime);color:#00463c;border-color:var(--lime)}
 .setb em.new{font:700 10.5px Inter,sans-serif;font-style:normal;letter-spacing:.05em;text-transform:uppercase;background:var(--coral);color:#2a0d07;border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 .setb small{font:500 12.5px Inter,sans-serif;opacity:.85}
-.meter{height:5px;border-radius:3px;background:rgba(230,245,200,.18);overflow:hidden}
-.meter i{display:block;height:100%;background:var(--rail)}
+.meter{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--top)}
 .setb[aria-current] .meter{background:rgba(0,70,60,.18)}.setb[aria-current] .meter i{background:#00463c}
-.totals{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:20px;color:#cfe3d7;font-size:15px}
-.totals b{color:var(--lime);font:700 22px "Inter Tight",Inter,sans-serif;margin-right:6px}
+.totals{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:20px;color:var(--mute);font-size:15px}
+.totals b{color:var(--ink);font:700 22px "Inter Tight",Inter,sans-serif;margin-right:6px}
 /* domains */
 .doms{display:grid;gap:10px;margin-top:14px}
 .dom{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:15px}
@@ -100,10 +100,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
    <a href="fundamentals.html">Fundamentals</a><a href="index.html">Scenario Lab</a><a href="practice.html" aria-current="page">Practice sets</a><a href="mock.html">Mock exam</a><a href="dashboard.html">Progress</a>
   </nav>
   <h1>Practice sets: four per scenario</h1>
-  <p class="sub"><span id="subcount">192 questions in 24 sets of 8</span>. Sets A and B are the originals; <b style="color:var(--lime)">Sets C and D are a separate, newer pair</b>, weighted toward D1, the largest exam domain. Each question maps to a task statement in Anthropic’s official exam guide, and some ask you to pick two answers, as the real exam does. Your answers are saved, so you can stop and come back.</p>
+  <p class="sub"><span id="subcount">192 questions in 24 sets of 8</span>. Sets A and B are the originals; <b style="color:var(--top)">Sets C and D are a separate, newer pair</b>, weighted toward D1, the largest exam domain. Each question maps to a task statement in Anthropic’s official exam guide, and some ask you to pick two answers, as the real exam does. Your answers are saved, so you can stop and come back.</p>
   <div class="grid" id="grid"></div>
   <div class="totals" id="totals"></div>
-  <p class="note" data-save-state style="color:#b8d2c4"></p>
+  <p class="note" data-save-state></p>
  </div>
 </header>
 
@@ -210,7 +210,7 @@ $('qs').onclick=e=>{
  if(at>=0)p.splice(at,1);else if(p.length<q.k)p.push(j);else{p.shift();p.push(j)}
  render();
 };
-$('reset').onclick=()=>{ans[cur.key]={};Progress.set(cur.key,{});render()};
+$('reset').onclick=()=>{if(!Progress.confirmClear('this practice set'))return;ans[cur.key]={};Progress.clear(cur.key,{});render()};
 
 function doms(){
  const t={};for(const k in DOM)t[k]={n:0,c:0};

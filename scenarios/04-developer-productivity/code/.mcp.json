@@ -1,4 +1,5 @@
 {
+  "_exam": "D2. Commit this file so the whole team gets the tickets server. User scope is one developer. The token is ${TICKETS_TOKEN}, never the secret itself.",
   "mcpServers": {
     "tickets": {
       "command": "python",

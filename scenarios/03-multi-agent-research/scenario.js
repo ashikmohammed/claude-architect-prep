@@ -42,7 +42,26 @@ cases:[
  {s:'coord',t:'Fix the decomposition step',b:'With a coverage check against the question\'s scope, the coordinator adds music, writing, film and games, and delegates those too.',c:'sub-areas: visual arts | music | writing |\n           film & TV | games',d:[['D1','Task decomposition']],im:['coord',['decomp','cover'],'Decompose, then check coverage, then delegate.']},
  {s:'report',t:'Full coverage',b:'The report now covers the whole question.',c:'## Visual arts ...\n## Music ...\n## Writing ...\n## Film & TV ...\n## Games ...',d:[['D5','Coverage']],im:['report',['conflict','gapr'],'Same report format, now complete.']}]}],
 files:{
-coord:{n:'coordinator.py',lang:'py',src:`from claude_agent_sdk import AgentDefinition, ClaudeAgentOptions, ClaudeSDKClient
+coord:{n:'coordinator.py',lang:'py',src:`"""Research coordinator. Exam domains D1, D2, D5.
+
+Subagents do not share this conversation. Each delegation prompt carries
+the question, the sub-area, what is already known, and the time window (D1).
+
+Independent sub-areas go out together: several Agent calls in one response.
+One-at-a-time is the trap when the sub-areas do not depend on each other (D1).
+
+Each subagent gets only the tools its role needs (D2). The web agent does
+not read the corpus. The document agent does not search the web.
+
+A report that misses a whole area is a bad split here, caught by the
+coverage check. Tuning the subagent prompts cannot add a sub-area this
+coordinator never assigned (D1).
+
+A failed search stays in the report as a gap, with what was found. An empty
+result or an aborted run hides the hole (D5). Conflicting figures are both
+kept, each with source and date. Do not average them (D5).
+"""
+from claude_agent_sdk import AgentDefinition, ClaudeAgentOptions, ClaudeSDKClient
 from prompts import SEARCH_PROMPT, ANALYST_PROMPT, DATA_PROMPT
 
 COORDINATOR_PROMPT = """You lead a research team. For each question:  ⟦decomp⟧
@@ -90,7 +109,20 @@ async def research(question):
         await client.query(question)
         async for msg in client.receive_response():
             print(msg)`},
-prompts:{n:'prompts.py',lang:'py',src:`SEARCH_PROMPT = """You research ONE sub-area, described in your task.
+prompts:{n:'prompts.py',lang:'py',src:`"""Subagent instructions. Exam domains D4 and D5.
+
+Every subagent returns the same shape: claims with a source and a date,
+plus status. "complete" means the sub-area was covered. "partial" or
+"failed" must name what was tried and why it stopped.
+
+An empty findings list with no error looks like "the topic has no results".
+That is the trap. The coordinator can only record a gap if the subagent
+says the search failed (D5).
+
+source_url is provenance. The report later shows both figures when two
+sources disagree, instead of picking one or averaging them (D5).
+"""
+SEARCH_PROMPT = """You research ONE sub-area, described in your task.
 Return JSON only, in this shape:  ⟦struct⟧
 {"findings": [{"claim": "...", "source_url": "...",  ⟦struct⟧
                "published": "YYYY-MM-DD", "quote": "..."}],  ⟦struct⟧
@@ -108,7 +140,11 @@ and page, for example "corpus/ehpa-2026.pdf#p12"."""  ⟦struct⟧
 DATA_PROMPT = """You pull figures from ./data for ONE sub-area.
 Return the same JSON shape. Put the file and column you used in
 "source_url", and the exact numbers in "quote"."""`},
-handoff:{n:'delegation_example.md',lang:'md',src:`# What the coordinator sends one subagent
+handoff:{n:'delegation_example.md',lang:'md',src:`<!-- Exam D1 and D5. This block is the whole context the subagent gets.
+     It cannot see the coordinator's earlier turns. Omit the question, the
+     sub-area, what is already known, or the time window and the answer drifts. -->
+
+# What the coordinator sends one subagent
 Task for doc_analyst  ⟦ctx⟧
 Question: How large is the EU heat-pump market for 2024-2026,  ⟦ctx⟧
 and what limits its growth?  ⟦ctx⟧
@@ -116,7 +152,11 @@ Your sub-area: subsidy and policy changes by country.  ⟦ctx⟧
 Already known (do not repeat): 2023 totals from the EHPA report.  ⟦ctx⟧
 Time window: sources published from 2024 on.  ⟦ctx⟧
 Return: the JSON format in your instructions.  ⟦ctx⟧`},
-report:{n:'report_example.md',lang:'md',src:`# EU heat-pump market 2024-2026 (sample output)
+report:{n:'report_example.md',lang:'md',src:`<!-- Exam D5. Two sources, two figures, each with a date. Averaging 3.1M
+     and 2.7M would hide that they count different things. A search that
+     timed out is written as a coverage gap, not as zero revenue. -->
+
+# EU heat-pump market 2024-2026 (sample output)
 
 ## Market size
 - 2025 installations: 3.1M (EHPA, 2026-02-10)  ⟦conflict⟧

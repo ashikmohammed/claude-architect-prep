@@ -1,3 +1,16 @@
+"""Subagent instructions. Exam domains D4 and D5.
+
+Every subagent returns the same shape: claims with a source and a date,
+plus status. "complete" means the sub-area was covered. "partial" or
+"failed" must name what was tried and why it stopped.
+
+An empty findings list with no error looks like "the topic has no results".
+That is the trap. The coordinator can only record a gap if the subagent
+says the search failed (D5).
+
+source_url is provenance. The report later shows both figures when two
+sources disagree, instead of picking one or averaging them (D5).
+"""
 SEARCH_PROMPT = """You research ONE sub-area, described in your task.
 Return JSON only, in this shape:
 {"findings": [{"claim": "...", "source_url": "...",

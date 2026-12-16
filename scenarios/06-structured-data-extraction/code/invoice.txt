@@ -1,0 +1,9 @@
+Vendor: Northwind Supply
+Invoice number: INV-1044
+Issue date: 2026-03-02
+No PO number
+Category: goods
+Cable, quantity 2, unit price 15.00, amount 30.00
+Subtotal 30.00
+Tax 2.40
+Total 32.40

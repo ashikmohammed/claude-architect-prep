@@ -41,7 +41,13 @@ cases:[
  {s:'edit',t:'Rules load the moment a test file is touched',b:'When Claude opens invoice.test.ts the rule loads, and the new tests use Vitest and msw.',c:'edit: src/billing/__tests__/invoice.test.ts\nloaded rule: .claude/rules/testing.md',d:[['D5','Loading context only when needed']],im:['rules',['rule'],'The rule body is short and specific: framework, naming, mocking.']},
  {s:'done',t:'Same result for everyone',b:'Every teammate now gets the same tests, because the rules ship with the code.',c:'git commit -am "Add invoice tests"',d:[['D3','Shared configuration']],im:['claudemd',['proj'],'Project memory and rules are versioned with the code.']}]}],
 files:{
-claudemd:{n:'CLAUDE.md',lang:'md',src:`# Acme Web: project memory (committed, shared by the team)  ⟦proj⟧
+claudemd:{n:'CLAUDE.md',lang:'md',src:`<!-- Exam D3. Team standards live in this file, committed with the repo.
+     ~/.claude/CLAUDE.md is one person and one machine; a new teammate never
+     loads it. Rules that apply only to some paths go in .claude/rules with
+     a paths glob, not a CLAUDE.md in every folder. Formatting after each
+     edit is a PostToolUse hook in settings.json, not a sentence here. -->
+
+# Acme Web: project memory (committed, shared by the team)  ⟦proj⟧
 
 ## Commands
 - \`npm test\` runs Vitest; \`npm run lint\` runs ESLint  ⟦test⟧
@@ -53,7 +59,11 @@ claudemd:{n:'CLAUDE.md',lang:'md',src:`# Acme Web: project memory (committed, sh
 - Money is integer cents, never floats  ⟦proj⟧
 
 See @docs/architecture.md for module boundaries.  ⟦proj⟧`},
-user:{n:'~/.claude/CLAUDE.md',lang:'md',src:`# Personal preferences (this machine only, never shared)  ⟦user⟧
+user:{n:'~/.claude/CLAUDE.md',lang:'md',src:`<!-- Exam D3. Personal memory only. The testing rules below are in the
+     wrong file on purpose: teammates never load ~/.claude/CLAUDE.md.
+     Shared conventions belong in the project CLAUDE.md or .claude/rules. -->
+
+# Personal preferences (this machine only, never shared)  ⟦user⟧
 - Summarise what you changed in two lines at the end  ⟦user⟧
 - I run commands with pnpm when I type them myself  ⟦user⟧
 
@@ -65,11 +75,15 @@ paths:  ⟦paths⟧
   - "**/*.test.ts"  ⟦paths⟧
   - "**/__tests__/**"  ⟦paths⟧
 ---  ⟦paths⟧
+<!-- Exam D3. One rules file, loaded only when the path matches. A CLAUDE.md
+     in every test folder still misses tests that live somewhere else, and
+     it loads those rules into sessions that are not editing tests (D5). -->
 # Testing rules  ⟦rule⟧
 - Use Vitest \`describe\` and \`it\`, never Jest globals  ⟦rule⟧
 - One behaviour per test, named "does X when Y"  ⟦rule⟧
 - Mock the network with msw, not fetch stubs  ⟦rule⟧`},
 settings:{n:'.claude/settings.json',lang:'json',src:`{
+  "_exam": "D3. Format-on-edit is this PostToolUse hook, not a CLAUDE.md line. Allow npm test; deny .env so a session cannot read secrets.",
   "permissions": {  ⟦perm⟧
     "allow": ["Bash(npm test *)", "Bash(npm run lint)"],  ⟦perm⟧
     "deny": ["Read(./.env)", "Read(./.env.*)"]  ⟦perm⟧
@@ -97,10 +111,21 @@ context: fork  ⟦fork⟧
 agent: Explore  ⟦fork⟧
 allowed-tools: Read Grep Glob  ⟦fork⟧
 ---  ⟦skill⟧
+<!-- Exam D3 and D5. A skill is the reusable prompt. context: fork above runs
+     it in its own session (agent: Explore) and returns the short table, so a
+     large search does not fill the main conversation. allowed-tools keeps
+     it to Read, Grep, and Glob. -->
 Find all usages of $ARGUMENTS in src/.  ⟦skill⟧
 Return a table of file, line and how it is used, at most 40 lines.  ⟦fork⟧
 Do not propose changes.`},
-session:{n:'session.sh',lang:'sh',src:`# A. Multi-file migration: explore, plan, then execute
+session:{n:'session.sh',lang:'sh',src:`# Exam D3 and D5. Two ways to start, chosen by the task, not by habit.
+# A is many files and an open design: plan mode. Explore with the forked
+# skill, propose the files, wait for approval, then edit. When tests fail,
+# quote the expected and actual result and say what must not change.
+# "Still broken, try again" does not converge. /compact keeps the plan
+# when the session gets long, instead of starting over or stuffing more in.
+# B is one clear bug with an example: skip plan mode and edit directly.
+# A. Multi-file migration: explore, plan, then execute
 claude --permission-mode plan  ⟦plan⟧
 > /map-usages getSession  ⟦explore⟧
 > Migrate auth from server sessions to JWT. Keep the public  ⟦plan⟧

@@ -1,4 +1,5 @@
 {
+  "_exam": "D4. post_findings.py reads structured_output, which matches this schema. Do not regex the review text.",
   "type": "object",
   "properties": {
     "findings": {

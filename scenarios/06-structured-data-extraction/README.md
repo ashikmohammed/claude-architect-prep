@@ -53,11 +53,11 @@ Practice questions with code for each answer: [`QUIZ.md`](QUIZ.md).
 
 | File | Language | Lines |
 |---|---|---|
-| [`code/schema.py`](code/schema.py) | python | 30 |
-| [`code/extract.py`](code/extract.py) | python | 29 |
-| [`code/validate.py`](code/validate.py) | python | 24 |
-| [`code/batch.py`](code/batch.py) | python | 26 |
-| [`code/audit.py`](code/audit.py) | python | 9 |
+| [`code/schema.py`](code/schema.py) | python | 49 |
+| [`code/extract.py`](code/extract.py) | python | 44 |
+| [`code/validate.py`](code/validate.py) | python | 40 |
+| [`code/batch.py`](code/batch.py) | python | 54 |
+| [`code/audit.py`](code/audit.py) | python | 20 |
 | `scenario.js` | the lab's data: map, cases, tagged code, traps, quiz | |
 | `assets/` | 4 screenshots of the lab | |
 

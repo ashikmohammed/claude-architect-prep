@@ -52,12 +52,12 @@ Practice questions with code for each answer: [`QUIZ.md`](QUIZ.md).
 
 | File | Language | Lines |
 |---|---|---|
-| [`code/.github/workflows/claude-review.yml`](code/.github/workflows/claude-review.yml) | yaml | 26 |
-| [`code/.github/review-prompt.md`](code/.github/review-prompt.md) | markdown | 18 |
-| [`code/.github/review-schema.json`](code/.github/review-schema.json) | json | 20 |
-| [`code/.github/post_findings.py`](code/.github/post_findings.py) | python | 14 |
-| [`code/CLAUDE.md`](code/CLAUDE.md) | markdown | 4 |
-| [`code/.github/review_large_pr.sh`](code/.github/review_large_pr.sh) | bash | 13 |
+| [`code/.github/workflows/claude-review.yml`](code/.github/workflows/claude-review.yml) | yaml | 32 |
+| [`code/.github/review-prompt.md`](code/.github/review-prompt.md) | markdown | 23 |
+| [`code/.github/review-schema.json`](code/.github/review-schema.json) | json | 21 |
+| [`code/.github/post_findings.py`](code/.github/post_findings.py) | python | 28 |
+| [`code/CLAUDE.md`](code/CLAUDE.md) | markdown | 8 |
+| [`code/.github/review_large_pr.sh`](code/.github/review_large_pr.sh) | bash | 17 |
 | `scenario.js` | the lab's data: map, cases, tagged code, traps, quiz | |
 | `assets/` | 4 screenshots of the lab | |
 

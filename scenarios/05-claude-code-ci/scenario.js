@@ -40,7 +40,13 @@ cases:[
  {s:'post',t:'Post the combined findings',b:'One script posts everything.',c:'posted: 4 findings (1 cross-file)',d:[['D4','Structured output']],im:['post',['post'],'Same posting script.']},
  {s:'gate',t:'Gate on severity',b:'The cross-file break is high severity, so the merge waits.',c:'exit 1 -> check failed',d:[['D3','CI gating']],im:['post',['gate'],'Same gate.']}]}],
 files:{
-workflow:{n:'.github/workflows/claude-review.yml',lang:'yaml',src:`name: claude-review
+workflow:{n:'.github/workflows/claude-review.yml',lang:'yaml',src:`# Exam D3 and D4. claude -p is print mode: one prompt, then the process exits.
+# Without -p the job hangs waiting for a person who is not there.
+# --output-format json and --json-schema are how a script reads the review.
+# Regex over the prose is the trap.
+# --allowedTools is the CI permission boundary. Project rules stay in CLAUDE.md,
+# not pasted into this workflow file.
+name: claude-review
 on:  ⟦trigger⟧
   pull_request:  ⟦trigger⟧
 jobs:
@@ -66,7 +72,12 @@ jobs:
         env:
           GH_TOKEN: \${{ github.token }}
         run: python .github/post_findings.py review.json`},
-prompt:{n:'.github/review-prompt.md',lang:'md',src:`Review the changes in pr.diff for this repository.  ⟦crit⟧
+prompt:{n:'.github/review-prompt.md',lang:'md',src:`<!-- Exam D4 and D5. "Be conservative" or "only important issues" does not
+     cut false positives. Name what to report, what to skip, what high and
+     medium mean, and show one example of each. prior.json is the previous
+     run so a re-run does not post the same comment again. -->
+
+Review the changes in pr.diff for this repository.  ⟦crit⟧
 Report only:  ⟦crit⟧
 - bugs: wrong results, crashes, data loss, race conditions  ⟦crit⟧
 - security: injection, auth bypass, secrets in code  ⟦crit⟧
@@ -85,6 +96,7 @@ Skip this kind:  ⟦few⟧
 
 Findings already posted on this PR are in prior.json. Do not repeat them.  ⟦dedupe⟧`},
 schema:{n:'.github/review-schema.json',lang:'json',src:`{  ⟦schema⟧
+  "_exam": "D4. post_findings.py reads structured_output, which matches this schema. Do not regex the review text.",
   "type": "object",  ⟦schema⟧
   "properties": {
     "findings": {
@@ -104,7 +116,18 @@ schema:{n:'.github/review-schema.json',lang:'json',src:`{  ⟦schema⟧
   },
   "required": ["findings"]  ⟦schema⟧
 }`},
-post:{n:'.github/post_findings.py',lang:'py',src:`import json
+post:{n:'.github/post_findings.py',lang:'py',src:`"""Post the review and fail the check on a high finding. Exam D3 and D4.
+
+review.json is the stdout of claude -p --output-format json --json-schema.
+The validated object is structured_output. Parsing the prose with a regex
+is the trap: the wording changes and the gate silently stops working.
+
+exit 1 when any finding is high, so the merge check fails. Medium findings
+are comments only. The reviewer that produced this file is a fresh session,
+not the session that wrote the pull request (D4).
+"""
+import json
+import shutil
 import subprocess
 import sys
 
@@ -114,15 +137,26 @@ findings = result["structured_output"]["findings"]  ⟦parse⟧
 
 for f in findings:  ⟦post⟧
     body = f"{f['file']}:{f['line']} {f['severity']} {f['category']}: {f['explanation']}"  ⟦post⟧
-    subprocess.run(["gh", "pr", "comment", "--body", body], check=True)  ⟦post⟧
+    if shutil.which("gh"):  ⟦post⟧
+        subprocess.run(["gh", "pr", "comment", "--body", body], check=True)  ⟦post⟧
+    else:  ⟦post⟧
+        print(body)  ⟦post⟧
 
 high = [f for f in findings if f["severity"] == "high"]  ⟦gate⟧
 sys.exit(1 if high else 0)  # a high finding fails the check  ⟦gate⟧`},
-claudemd:{n:'CLAUDE.md',lang:'md',src:`# Notes for Claude, also used by the CI review  ⟦ci⟧
+claudemd:{n:'CLAUDE.md',lang:'md',src:`<!-- Exam D3. The CI job and a local session both load this file from the
+     repo. A long prompt buried in the workflow drifts from these rules, and
+     the interactive sessions never see it. -->
+
+# Notes for Claude, also used by the CI review  ⟦ci⟧
 - Tests: \`npm test\`. Lint runs separately, so don't review style.  ⟦ci⟧
 - Money is integer cents everywhere. A float for money is a bug.  ⟦ci⟧
 - Public API lives in src/api/. Changes there need a version bump.  ⟦ci⟧`},
-big:{n:'.github/review_large_pr.sh',lang:'sh',src:`# Large PRs: one focused pass per file, then one cross-file pass  ⟦perfile⟧
+big:{n:'.github/review_large_pr.sh',lang:'sh',src:`# Exam D4. A 40-file pull request is not one pass with a bigger context.
+# One fresh claude -p per file, then one pass that only looks for problems
+# that span files (a signature changed, a caller not updated).
+# Each call is a new session. The session that wrote the code does not review it.
+# Large PRs: one focused pass per file, then one cross-file pass  ⟦perfile⟧
 # Each claude -p call is a fresh session, not the one that wrote the code  ⟦fresh⟧
 SCHEMA="$(cat .github/review-schema.json)"
 mkdir -p reviews

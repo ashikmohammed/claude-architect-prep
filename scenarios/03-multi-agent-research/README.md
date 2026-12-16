@@ -56,10 +56,10 @@ Practice questions with code for each answer: [`QUIZ.md`](QUIZ.md).
 
 | File | Language | Lines |
 |---|---|---|
-| [`code/coordinator.py`](code/coordinator.py) | python | 48 |
-| [`code/prompts.py`](code/prompts.py) | python | 18 |
-| [`code/delegation_example.md`](code/delegation_example.md) | markdown | 8 |
-| [`code/report_example.md`](code/report_example.md) | markdown | 11 |
+| [`code/coordinator.py`](code/coordinator.py) | python | 67 |
+| [`code/prompts.py`](code/prompts.py) | python | 31 |
+| [`code/delegation_example.md`](code/delegation_example.md) | markdown | 12 |
+| [`code/report_example.md`](code/report_example.md) | markdown | 15 |
 | `scenario.js` | the lab's data: map, cases, tagged code, traps, quiz | |
 | `assets/` | 4 screenshots of the lab | |
 

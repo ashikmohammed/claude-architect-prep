@@ -1,3 +1,7 @@
+# Exam D4. A 40-file pull request is not one pass with a bigger context.
+# One fresh claude -p per file, then one pass that only looks for problems
+# that span files (a signature changed, a caller not updated).
+# Each call is a new session. The session that wrote the code does not review it.
 # Large PRs: one focused pass per file, then one cross-file pass
 # Each claude -p call is a fresh session, not the one that wrote the code
 SCHEMA="$(cat .github/review-schema.json)"

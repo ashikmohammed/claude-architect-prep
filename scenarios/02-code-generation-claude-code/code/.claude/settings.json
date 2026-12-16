@@ -1,4 +1,5 @@
 {
+  "_exam": "D3. Format-on-edit is this PostToolUse hook, not a CLAUDE.md line. Allow npm test; deny .env so a session cannot read secrets.",
   "permissions": {
     "allow": ["Bash(npm test *)", "Bash(npm run lint)"],
     "deny": ["Read(./.env)", "Read(./.env.*)"]

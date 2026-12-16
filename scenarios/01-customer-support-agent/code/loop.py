@@ -1,4 +1,13 @@
-# What the Agent SDK runs for you: the agentic loop on the Messages API
+"""The loop the Agent SDK runs for you. Exam domain D1, task 1.1.
+
+stop_reason "tool_use" means run the tools and continue. Anything else,
+including "end_turn", means Claude is done. Do not scan the reply text for
+"done". The range(25) cap is only a safety net for a stuck loop.
+
+Each request sends the full messages list. The API stores nothing between
+calls. A tool_result sits in the next user message, after the assistant
+message that asked for the tool, with the same tool_use id.
+"""
 import anthropic
 
 client = anthropic.Anthropic()

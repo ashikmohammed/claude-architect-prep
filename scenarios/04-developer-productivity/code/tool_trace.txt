@@ -1,3 +1,11 @@
+# Exam D1, D2, D5. A trace of built-in tools, not a script to run.
+# Find files by name with Glob. Grep searches file contents. Bash find is the trap.
+# Learn a large repo by grepping for the entry point, then Read, then follow
+# imports. Reading everything up front fills the context (D5) and still misses
+# the path that matters.
+# Edit fails when old_string matches more than once. Add the surrounding lines.
+# If no unique string exists, Read the file and Write it back. Do not retry the
+# same Edit, and do not shell out to sed.
 # How Claude uses built-in tools (a trace, not a script)
 # A. "Where is the retry logic for card charges?"
 Glob   pattern="**/*retry*"

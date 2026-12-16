@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Same system as the other pages: deep green band, lime highlights, one colour per exam domain. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e6eeea);--mute:light-dark(#50615b,#9db0a9);--line:light-dark(#dbe2de,#25322e);--panel:light-dark(#f2f5f1,#15201c);--card:light-dark(#ffffff,#111a17);--top:light-dark(#00463c,#062a24);--lime:#e6f5c8;--rail:#c7ec7f;--coral:#ff6f59;--ok:light-dark(#0b7a50,#5fd39b);--bad:light-dark(#c4361f,#ff8a76);--warn:light-dark(#8a5a00,#f0b45a);
---d1:light-dark(#0f8f62,#47cf96);--d2:light-dark(#2a62d6,#7aa6ff);--d3:light-dark(#b97500,#f2b84b);--d4:light-dark(#b8357f,#f08cc4);--d5:light-dark(#6a4be0,#ab98ff)}
+:root{color-scheme:light;--bg:#ffffff;--ink:#10201c;--mute:#50615b;--line:#d5e0db;--panel:#f4f7f5;--card:#ffffff;--top:#0c6a56;--lime:#e4f3c4;--rail:#c7ec7f;--coral:#e85d4c;--ok:#0b7a50;--bad:#c4361f;--warn:#8a5a00;
+--d1:#0f8f62;--d2:#2a62d6;--d3:#b97500;--d4:#b8357f;--d5:#6a4be0}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -21,23 +21,23 @@ p{margin:0 0 12px}
 a{color:inherit}
 .band{padding-block:clamp(28px,4vw,52px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1100px;margin:0 auto}
-.top{background:var(--top);color:var(--lime)}
-.top .sub{color:#cfe3d7;max-width:68ch;margin-top:10px}
+.top{background:#f6faf8;color:var(--ink);box-shadow:inset 0 -1px 0 var(--line)}
+.top .sub{color:var(--mute);max-width:68ch;margin-top:10px}
 .alt{background:var(--panel)}
 .lead{color:var(--mute);max-width:72ch}
 .parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
-.parts a{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid rgba(230,245,200,.35);color:#cfe3d7;display:inline-flex;align-items:center;text-decoration:none}
-.parts a:hover{border-color:var(--lime)}
-.parts a[aria-current]{background:var(--lime);color:#00463c;border-color:var(--lime)}
+.parts a{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);display:inline-flex;align-items:center;text-decoration:none}
+.parts a:hover{border-color:var(--top)}
+.parts a[aria-current]{background:var(--lime);color:#0a3d34;border-color:#b6dc74}
 button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
-.save{font-size:13px;color:#cfe3d7;opacity:.85;margin-top:12px}
+.save{font-size:13px;color:var(--mute);margin-top:12px}
 /* readiness tiles */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
 @media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.kpi{background:rgba(230,245,200,.06);border:1px solid rgba(230,245,200,.22);border-radius:14px;padding:14px 16px}
-.kpi .lbl{font-size:13.5px;color:#cfe3d7}
-.kpi .big{font:700 clamp(30px,3.6vw,40px)/1.05 "Inter Tight",Inter,sans-serif;color:var(--lime);font-variant-numeric:tabular-nums;margin:4px 0 2px}
-.kpi .note{font-size:13.5px;color:#cfe3d7}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .lbl{font-size:13.5px;color:var(--mute)}
+.kpi .big{font:700 clamp(30px,3.6vw,40px)/1.05 "Inter Tight",Inter,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.kpi .note{font-size:13.5px;color:var(--mute)}
 .verdict{display:inline-flex;align-items:center;gap:6px;font:600 13px Inter,sans-serif;padding:2px 9px;border-radius:999px;white-space:nowrap}
 .v-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .v-warn{color:var(--warn);background:color-mix(in srgb,var(--warn) 13%,transparent)}
@@ -91,7 +91,7 @@ td.empty a{background:repeating-linear-gradient(135deg,transparent 0 6px,color-m
 .wk .acts{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .btn{font:600 13.5px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:34px;text-decoration:none;display:inline-flex;align-items:center}
 .btn:hover{border-color:var(--ok)}
-.btn.primary{background:var(--top);color:var(--lime);border-color:var(--top)}
+.btn.primary{background:var(--top);color:#f4fff8;border-color:var(--top)}
 @media(max-width:520px){.wk{grid-template-columns:minmax(0,1fr) auto}.wk .rank{display:none}.wk .acts{grid-column:1/-1}}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 /* mock chart */
@@ -471,7 +471,7 @@ function chart(hist){
 
 render();
 const onSync=(k,v)=>{store[k]=v||(ARR.has(k)?[]:{});render()};
-Progress.sync(KEYS.filter(k=>!MERGED.has(k)),onSync);           // newest copy wins, like the pages that own these keys
+Progress.sync(KEYS.filter(k=>!MERGED.has(k)),onSync);           // answer maps merge; a reset is the only way a copy is dropped
 Progress.sync(['cca-fund-seen'],onSync,(a,b)=>[...new Set([...(a||[]),...(b||[])])].sort((x,y)=>x-y)); // seen steps: union, like fundamentals.html
 Progress.sync(['cca-mock-hist'],onSync,(a,b)=>[...new Map([...(b||[]),...(a||[])].map(h=>[h.id,h])).values()].sort((x,y)=>x.id-y.id)); // union by attempt, like mock.html
 </script>

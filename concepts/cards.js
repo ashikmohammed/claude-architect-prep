@@ -221,7 +221,7 @@ const C={
 const LAB={1:['gates','tools','escalate','errors','context','loop'],2:['claudemd','rules','plan','settings','ctx','iterate'],3:['spawn','spawn','coord','errors','prov','tools'],4:['builtin','mcp','mcp','builtin','agent','builtin'],5:['cli','cli','criteria','passes','passes','cli'],6:['schema','schema','validate','validate','batch','review']};
 const DCOL={1:'--d1',2:'--d2',3:'--d3',4:'--d4',5:'--d5'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const hlc=(lang,src)=>esc(src).replace(/(#[^\n]*)/g,'<span style="color:#86a597;font-style:italic">$1</span>');
+const hlc=(lang,src)=>esc(src).replace(/(#[^\n]*)/g,'<span style="color:#6b8078;font-style:italic">$1</span>');
 
 // usage counts: filled in from whichever question banks are loaded on the page
 function usage(n,c){
@@ -259,7 +259,7 @@ const CSS=`.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330
 .ccard details summary{cursor:pointer;font:600 14px Inter,sans-serif;color:var(--mute);min-height:28px}
 .ccard details ul{margin:6px 0 8px;padding-left:18px;font-size:14.5px;line-height:1.5}.ccard details li{margin-bottom:5px}
 .ccard code{font:12.5px ui-monospace,Menlo,monospace;background:var(--panel);padding:1px 4px;border-radius:4px}
-.cc-code{margin:6px 0 4px;padding:10px 12px;border-radius:10px;background:light-dark(#0f201c,#0a110f);color:#dfeee5;font:12.5px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
+.cc-code{margin:6px 0 4px;padding:10px 12px;border-radius:10px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font:12.5px/1.55 ui-monospace,Menlo,monospace;overflow-x:auto;white-space:pre}
 .cc-foot{font-size:13px;color:var(--mute);margin-top:auto}
 .cchip{font:600 13px Inter,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer;min-height:32px}
 .cchip:hover{border-color:var(--ok)}

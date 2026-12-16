@@ -38,7 +38,15 @@ cases:[
  {s:'mcp',t:'Shared config, private secrets',b:'The server is set up at project scope so the team shares it. The token comes from each developer\'s environment, never from the file in git.',c:'.mcp.json: "TICKETS_TOKEN": "${TICKETS_TOKEN}"\nshell:     export TICKETS_TOKEN=... (password manager)',d:[['D2','MCP scopes and secrets']],x:'Pasting the API token into .mcp.json, or each developer adding the server by hand at user scope.',im:['cli',['mcpcfg','secret','userscope'],'Project scope for team servers, user scope for personal ones, <b>${ENV}</b> for secrets.']},
  {s:'done',t:'Notes delivered, main session clean',b:'Only the finished notes enter the main conversation.',c:'## v2.3.0\n### Payments\n- PAY-142 Retries respect maxAttempts for 3DS',d:[['D5','Context isolation']],im:['skill',['fork'],'The forked skill returned its summary and nothing else.']}]}],
 files:{
-tools:{n:'tool_trace.txt',lang:'sh',src:`# How Claude uses built-in tools (a trace, not a script)
+tools:{n:'tool_trace.txt',lang:'sh',src:`# Exam D1, D2, D5. A trace of built-in tools, not a script to run.
+# Find files by name with Glob. Grep searches file contents. Bash find is the trap.
+# Learn a large repo by grepping for the entry point, then Read, then follow
+# imports. Reading everything up front fills the context (D5) and still misses
+# the path that matters.
+# Edit fails when old_string matches more than once. Add the surrounding lines.
+# If no unique string exists, Read the file and Write it back. Do not retry the
+# same Edit, and do not shell out to sed.
+# How Claude uses built-in tools (a trace, not a script)
 # A. "Where is the retry logic for card charges?"  ⟦q⟧
 Glob   pattern="**/*retry*"  ⟦glob⟧
        -> src/payments/retry.ts, src/http/retry_policy.ts  ⟦glob⟧
@@ -54,7 +62,21 @@ Edit   file="src/payments/retry.ts" old_string="maxAttempts: 3"  ⟦edit⟧
 Edit   old_string="const threeDsPolicy = {\\n  maxAttempts: 3"   # add context  ⟦rw⟧
        -> ok  ⟦rw⟧
 # If no unique string exists: Read the file, then Write the corrected file  ⟦rw⟧`},
-server:{n:'tools/tickets_server.py',lang:'py',src:`import json
+server:{n:'tools/tickets_server.py',lang:'py',src:`"""Tickets MCP server. Exam domain D2.
+
+Claude chooses a tool by reading its description. If it never calls
+get_ticket, rewrite that description: what it returns, an example id, and
+when to use search_tickets instead. "Please use the tickets tool" in the
+prompt is the trap.
+
+A missing ticket is a structured error (not_found, not retryable). An empty
+success looks like a ticket with no fields.
+
+components() is a resource: the catalog the model would otherwise learn with
+many tool calls. Things to look up are resources. Things to do are tools.
+A bigger context window does not replace the resource.
+"""
+import json
 from mcp.server.mcpserver import MCPServer          # mcp >= 2 (was FastMCP in 1.x)
 from mcp.server.mcpserver.exceptions import ToolError
 from tickets_api import api  # your ticket system client (stubbed)
@@ -87,6 +109,7 @@ def components() -> str:  ⟦res⟧
 if __name__ == "__main__":
     mcp.run()`},
 mcpjson:{n:'.mcp.json',lang:'json',src:`{
+  "_exam": "D2. Commit this file so the whole team gets the tickets server. User scope is one developer. The token is \${TICKETS_TOKEN}, never the secret itself.",
   "mcpServers": {
     "tickets": {  ⟦mcpcfg⟧
       "command": "python",  ⟦mcpcfg⟧
@@ -95,7 +118,10 @@ mcpjson:{n:'.mcp.json',lang:'json',src:`{
     }
   }
 }`},
-cli:{n:'setup.sh',lang:'sh',src:`# Project scope: written to .mcp.json and shared with the team via git  ⟦mcpcfg⟧
+cli:{n:'setup.sh',lang:'sh',src:`# Exam D2. --scope project writes .mcp.json and belongs in git.
+# --scope user stays on one machine. The token is exported into the
+# environment; the config file only names the variable.
+# Project scope: written to .mcp.json and shared with the team via git  ⟦mcpcfg⟧
 claude mcp add --scope project tickets -- python tools/tickets_server.py  ⟦mcpcfg⟧
 
 # User scope: personal servers, on your machine only  ⟦userscope⟧
@@ -112,6 +138,9 @@ context: fork  ⟦fork⟧
 agent: general-purpose  ⟦fork⟧
 allowed-tools: Bash(git log *) Read mcp__tickets__search_tickets  ⟦fork⟧
 ---  ⟦skill⟧
+<!-- Exam D3 and D5. A weekly multi-step job is a skill, not the same long
+     prompt pasted again. context: fork above keeps the git log and ticket
+     lookups out of the main session and returns only the notes. -->
 Draft release notes for changes since $ARGUMENTS.  ⟦skill⟧
 1. Run \`git log $ARGUMENTS..HEAD --merges --oneline\`.
 2. Look up each ticket ID in the log with search_tickets.

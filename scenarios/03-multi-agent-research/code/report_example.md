@@ -1,3 +1,7 @@
+<!-- Exam D5. Two sources, two figures, each with a date. Averaging 3.1M
+     and 2.7M would hide that they count different things. A search that
+     timed out is written as a coverage gap, not as zero revenue. -->
+
 # EU heat-pump market 2024-2026 (sample output)
 
 ## Market size

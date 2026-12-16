@@ -10,8 +10,8 @@
 <style>
 /* Same system as the Scenario Lab: deep green band, lime rail, coral for blocks.
    One diagram grows a piece per step; the newest piece glows, older pieces stay, future pieces are hidden. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e6eeea);--mute:light-dark(#50615b,#9db0a9);--line:light-dark(#dbe2de,#25322e);--panel:light-dark(#f2f5f1,#15201c);--card:light-dark(#ffffff,#111a17);--top:light-dark(#00463c,#062a24);--lime:#e6f5c8;--rail:#c7ec7f;--coral:#ff6f59;--ok:light-dark(#0b7a50,#5fd39b);--bad:light-dark(#c4361f,#ff8a76);
---d1:light-dark(#0f8f62,#47cf96);--d2:light-dark(#2a62d6,#7aa6ff);--d3:light-dark(#b97500,#f2b84b);--d4:light-dark(#b8357f,#f08cc4);--d5:light-dark(#6a4be0,#ab98ff)}
+:root{color-scheme:light;--bg:#ffffff;--ink:#10201c;--mute:#50615b;--line:#d5e0db;--panel:#f4f7f5;--card:#ffffff;--top:#0c6a56;--lime:#e4f3c4;--rail:#c7ec7f;--coral:#e85d4c;--ok:#0b7a50;--bad:#c4361f;
+--d1:#0f8f62;--d2:#2a62d6;--d3:#b97500;--d4:#b8357f;--d5:#6a4be0}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -23,53 +23,53 @@ p{margin:0 0 12px}
 a{color:inherit}
 .band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1180px;margin:0 auto}
-.top{background:var(--top);color:var(--lime)}
-.top .sub{color:#cfe3d7;max-width:64ch;margin-top:10px}
+.top{background:#f6faf8;color:var(--ink);box-shadow:inset 0 -1px 0 var(--line)}
+.top .sub{color:var(--mute);max-width:64ch;margin-top:10px}
 .alt{background:var(--panel)}
 .lead{color:var(--mute);max-width:70ch}
 .parts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px;align-items:center}
-.parts a,.pill{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid rgba(230,245,200,.35);background:transparent;color:#cfe3d7;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
-.parts a:hover,.pill:hover{border-color:var(--lime)}
+.parts a,.pill{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.parts a:hover,.pill:hover{border-color:var(--top)}
 .parts .back{margin-left:auto}
-.pill b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(230,245,200,.16);font-size:12.5px}
-.pill[aria-current]{background:var(--lime);color:#00463c;border-color:var(--lime)}
-.pill[aria-current] b{background:#00463c;color:var(--lime)}
-.pill.seen b{background:var(--rail);color:#00463c}
+.pill b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel);color:var(--ink);font-size:12.5px}
+.pill[aria-current]{background:var(--lime);color:#0a3d34;border-color:#b6dc74}
+.pill[aria-current] b{background:#0c6a56;color:#f4fff8}
+.pill.seen b{background:#d7efb0;color:#0a3d34}
 .steps{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 18px}
 button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
-.figwrap{overflow-x:auto;border-radius:14px;background:rgba(0,0,0,.14)}
+.figwrap{overflow-x:auto;border-radius:14px;background:#fff;border:1px solid var(--line)}
 .fig{min-width:720px}
 svg{display:block;width:100%;height:auto}
 .ctl{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
-.btn{font:600 14.5px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid rgba(230,245,200,.4);background:transparent;color:var(--lime);cursor:pointer}
-.btn:hover{background:rgba(230,245,200,.1)}
+.btn{font:600 14.5px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
 .btn:disabled{opacity:.35;cursor:default}
-.btn.go{background:var(--lime);color:#00463c;border-color:var(--lime)}
-.stepname{font:600 15px Inter,sans-serif;color:#cfe3d7}
+.btn.go{background:var(--lime);color:#0a3d34;border-color:#b6dc74}
+.stepname{font:600 15px Inter,sans-serif;color:var(--ink)}
 /* diagram */
-.n rect{fill:#0b3a32;stroke:rgba(230,245,200,.45);stroke-width:1.5}
-.n text,.t{fill:var(--lime);font-family:Inter,sans-serif}
+.n rect{fill:#fff;stroke:#b7cdc4;stroke-width:1.5}
+.n text,.t{fill:var(--ink);font-family:Inter,sans-serif}
 .big{font:700 20px "Inter Tight",Inter,sans-serif}
-.sm{font-size:13px;fill:#b8d2c4}
-.xs{font-size:12px;fill:#b8d2c4}
-.zone{fill:rgba(230,245,200,.035);stroke:rgba(230,245,200,.14)}
-.zl{font:600 11.5px Inter,sans-serif;letter-spacing:.08em;fill:#9fc0b1}
-.ar{stroke:var(--rail);stroke-width:2.2;fill:none}
-.chip rect{fill:rgba(199,236,127,.14);stroke:var(--rail);stroke-width:1}
-.chip text{fill:var(--lime);font:600 12px ui-monospace,Menlo,monospace}
+.sm{font-size:13px;fill:var(--mute)}
+.xs{font-size:12px;fill:var(--mute)}
+.zone{fill:rgba(12,106,86,.04);stroke:rgba(12,106,86,.18)}
+.zl{font:600 11.5px Inter,sans-serif;letter-spacing:.08em;fill:var(--mute)}
+.ar{stroke:var(--top);stroke-width:2.2;fill:none}
+.chip rect{fill:#eef8e4;stroke:var(--ok);stroke-width:1}
+.chip text{fill:#0c4a32;font:600 12px ui-monospace,Menlo,monospace}
 .gate rect{fill:var(--coral);stroke:none}
 .gate text{fill:#2a0c06;font:700 12px Inter,sans-serif}
-.frame{fill:none;stroke:var(--rail);stroke-width:1.6;stroke-dasharray:7 6}
+.frame{fill:none;stroke:var(--top);stroke-width:1.6;stroke-dasharray:7 6}
 [data-s]{transition:opacity .45s}
 .hide{opacity:0;pointer-events:none}
 .old{opacity:.62}
 .new{opacity:1}
-.new.n rect,.new .n rect{stroke:var(--rail);stroke-width:3;filter:drop-shadow(0 0 7px rgba(199,236,127,.55))}
+.new.n rect,.new .n rect{stroke:var(--top);stroke-width:3;filter:drop-shadow(0 0 6px rgba(12,106,86,.28))}
 .new.chip rect{stroke-width:2.2}
 .new.ar,.new .ar{stroke-width:3.2}
-.newtag{fill:var(--rail);font:700 11px Inter,sans-serif;letter-spacing:.06em}
-#dot{fill:#fff;stroke:var(--rail);stroke-width:3}
+.newtag{fill:var(--top);font:700 11px Inter,sans-serif;letter-spacing:.06em}
+#dot{fill:#fff;stroke:var(--top);stroke-width:3}
 #dot.blocked{fill:var(--coral);stroke:#fff}
 /* step detail */
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(22px,4vw,48px);align-items:start}
@@ -87,8 +87,8 @@ details.box[open] summary{margin-bottom:8px}
 .labs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .lab{font:600 14px Inter,sans-serif;border:1px solid var(--line);border-radius:10px;padding:8px 12px;text-decoration:none;background:var(--card);min-height:44px;display:inline-flex;align-items:center}
 .lab:hover{border-color:var(--ok)}
-pre{margin:0;overflow-x:auto;padding:14px 16px;border-radius:12px;background:light-dark(#0f201c,#0a110f);color:#dfeee5;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.ck{color:#ff9e8a}.cs{color:#c7ec7f}.cc{color:#86a597;font-style:italic}.cn{color:#f2b84b}
+pre{margin:0;overflow-x:auto;padding:14px 16px;border-radius:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line);font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.ck{color:#1a56c4}.cs{color:#0c6a56}.cc{color:#6b8078;font-style:italic}.cn{color:#9a6200}
 .cap{font-size:14px;color:var(--mute);margin:8px 2px 0}
 /* scenarios */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:18px}
@@ -146,7 +146,7 @@ pre{margin:0;overflow-x:auto;padding:14px 16px;border-radius:12px;background:lig
   <nav class="steps" id="steps" aria-label="Steps"></nav>
   <div class="figwrap"><div class="fig">
 <svg id="dia" viewBox="0 0 900 480" role="img" aria-label="Diagram of a Claude system that grows with each step">
- <defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c7ec7f"/></marker></defs>
+ <defs><marker id="ah" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0c6a56"/></marker></defs>
  <rect class="zone" x="10" y="10" width="444" height="460" rx="16"/>
  <rect class="zone" x="468" y="10" width="422" height="460" rx="16"/>
  <text class="zl" x="28" y="456">YOUR SIDE · your code, your servers</text>
@@ -166,7 +166,7 @@ pre{margin:0;overflow-x:auto;padding:14px 16px;border-radius:12px;background:lig
  <g data-s="1"><g class="n"><rect x="60" y="150" width="200" height="110" rx="14"/>
   <text class="big" x="160" y="192" text-anchor="middle">Your app</text>
   <text class="sm" x="160" y="214" text-anchor="middle">builds requests, runs tools</text></g></g>
- <g data-s="5"><text class="t" x="160" y="240" text-anchor="middle" style="font:700 13.5px Inter,sans-serif;fill:#c7ec7f">= the agent loop</text></g>
+ <g data-s="5"><text class="t" x="160" y="240" text-anchor="middle" style="font:700 13.5px Inter,sans-serif;fill:#0c6a56">= the agent loop</text></g>
  <g data-s="1" class="chip"><rect x="60" y="118" width="84" height="24" rx="12"/><text x="102" y="134" text-anchor="middle">API key</text></g>
  <g data-s="6" class="chip"><rect x="160" y="118" width="100" height="24" rx="12"/><text x="210" y="134" text-anchor="middle">Agent SDK</text></g>
 
@@ -179,8 +179,8 @@ pre{margin:0;overflow-x:auto;padding:14px 16px;border-radius:12px;background:lig
   <text class="t sm" x="300" y="170">request: everything Claude should see</text></g>
  <g data-s="1"><path id="pRes" class="ar" d="M618,232 L266,232" marker-end="url(#ah)"/>
   <text class="t sm" x="470" y="252">response: text…</text></g>
- <g data-s="4"><text class="t sm" x="470" y="270" style="fill:#c7ec7f">…or tool_use: “run lookup_order”</text></g>
- <g data-s="5"><text class="t" x="440" y="211" text-anchor="middle" style="font:700 13.5px Inter,sans-serif;fill:#c7ec7f">↻ repeat until stop_reason = end_turn</text></g>
+ <g data-s="4"><text class="t sm" x="470" y="270" style="fill:#0c6a56">…or tool_use: “run lookup_order”</text></g>
+ <g data-s="5"><text class="t" x="440" y="211" text-anchor="middle" style="font:700 13.5px Inter,sans-serif;fill:#0c6a56">↻ repeat until stop_reason = end_turn</text></g>
  <g data-s="3" class="chip"><rect x="736" y="268" width="124" height="24" rx="6"/><text x="798" y="284" text-anchor="middle">+ JSON schema</text></g>
 
  <!-- step 2/3/4: context window -->
@@ -260,7 +260,7 @@ pre{margin:0;overflow-x:auto;padding:14px 16px;border-radius:12px;background:lig
  <div class="wrap">
   <div class="qhead">
    <div><h2>Questions with explanations</h2><p class="lead">Pick an answer. You will see why each option is right or wrong, and a link back to the step that explains it. Progress saves on this device.</p></div>
-   <div class="score"><b id="sc">0 / 0</b><span class="lead" id="sct">answered</span><button class="sbtn" id="reset">Reset</button></div>
+   <div class="score"><b id="sc">0 / 0</b><span class="lead" id="sct">answered</span><button class="sbtn" id="reset">Reset quiz</button></div>
   </div>
   <p class="lead savestate" data-save-state style="font-size:14px;margin:8px 0 0"></p>
   <div class="filters" id="filters" role="group" aria-label="Filter by step"></div>
@@ -558,11 +558,11 @@ $('qs').onclick=e=>{
  const o=e.target.closest('.opt');if(!o||o.disabled)return;
  const i=+o.closest('[data-q]').dataset.q;ans[i]=+o.dataset.o;Progress.set('cca-fund-quiz',ans);quiz();
 };
-$('reset').onclick=()=>{ans={};Progress.set('cca-fund-quiz',ans);quiz()};
+$('reset').onclick=()=>{if(!Progress.confirmClear('the fundamentals quiz'))return;ans={};Progress.clear('cca-fund-quiz',{});quiz()};
 
 const m=(location.hash||'').match(/^#f(\d)$/);
 stepsNav();cards();filters();quiz();go(m?+m[1]:1);
-Progress.sync(['cca-fund-quiz','cca-fund-seen'],(k,v)=>{if(k==='cca-fund-quiz'){ans=v||{};quiz()}else{(v||[]).forEach(n=>seen.add(n));stepsNav()}},(a,b)=>Array.isArray(a)?[...new Set([...a,...(b||[])])].sort((x,y)=>x-y):b);
+Progress.sync(['cca-fund-quiz','cca-fund-seen'],(k,v)=>{if(k==='cca-fund-quiz'){ans=v||{};quiz()}else{(v||[]).forEach(n=>seen.add(n));stepsNav()}},(a,b)=>Array.isArray(a)||Array.isArray(b)?[...new Set([...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])])].sort((x,y)=>x-y):{...(b&&typeof b==='object'?b:{}),...(a&&typeof a==='object'?a:{})});
 </script>
 </body>
 </html>

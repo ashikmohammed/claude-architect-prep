@@ -1,3 +1,17 @@
+"""Tickets MCP server. Exam domain D2.
+
+Claude chooses a tool by reading its description. If it never calls
+get_ticket, rewrite that description: what it returns, an example id, and
+when to use search_tickets instead. "Please use the tickets tool" in the
+prompt is the trap.
+
+A missing ticket is a structured error (not_found, not retryable). An empty
+success looks like a ticket with no fields.
+
+components() is a resource: the catalog the model would otherwise learn with
+many tool calls. Things to look up are resources. Things to do are tools.
+A bigger context window does not replace the resource.
+"""
 import json
 from mcp.server.mcpserver import MCPServer          # mcp >= 2 (was FastMCP in 1.x)
 from mcp.server.mcpserver.exceptions import ToolError

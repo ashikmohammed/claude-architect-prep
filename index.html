@@ -12,12 +12,11 @@
 /* VOICE everyday study tool: calm, exact, a little bold
    IDEA a transit network: each exam scenario is a line, stations are design decisions, a token carries each case
    PICTURE large route map with a travelling token; blocked calls turn coral; branch lines for escalation, retries, fan-out
-   COLOUR deep green ground for the map band, lime-white rail, coral for blocks and errors, white study bands; five domain colours
+   COLOUR light ground throughout: white study bands, pale header, green accents, coral for blocks and errors; five domain colours
    TYPE Inter Tight 700 headings + Inter text, system mono for code
    LAYOUT laptop: title row with scenario tabs, map left and step card right, code panel full width; phone: stacked, map scrolls sideways */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1513);--ink:light-dark(#10201c,#e6eeea);--mute:light-dark(#50615b,#9db0a9);--line:light-dark(#dbe2de,#25322e);--panel:light-dark(#f2f5f1,#15201c);--card:light-dark(#ffffff,#111a17);--top:light-dark(#00463c,#062a24);--lime:#e6f5c8;--rail:#c7ec7f;--coral:#ff6f59;--ok:light-dark(#0b7a50,#5fd39b);--bad:light-dark(#c4361f,#ff8a76);
---d1:light-dark(#0f8f62,#47cf96);--d2:light-dark(#2a62d6,#7aa6ff);--d3:light-dark(#b97500,#f2b84b);--d4:light-dark(#b8357f,#f08cc4);--d5:light-dark(#6a4be0,#ab98ff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--ink:#10201c;--mute:#50615b;--line:#d5e0db;--panel:#f4f7f5;--card:#ffffff;--top:#0c6a56;--lime:#e4f3c4;--rail:#c7ec7f;--coral:#e85d4c;--ok:#0b7a50;--bad:#c4361f;
+--d1:#0f8f62;--d2:#2a62d6;--d3:#b97500;--d4:#b8357f;--d5:#6a4be0}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -27,67 +26,67 @@ h2{font-size:clamp(26px,3vw,34px);margin-bottom:8px}
 h3{font-size:21px}
 p{margin:0 0 12px}
 code,pre{font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-pre{overflow-x:auto;margin:0;padding:12px 14px;border-radius:8px;background:light-dark(#0f201c,#0a110f);color:#dfeee5;white-space:pre}
+pre{overflow-x:auto;margin:0;padding:12px 14px;border-radius:8px;background:var(--panel);color:var(--ink);border:1px solid var(--line);white-space:pre}
 .band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--top);color:var(--lime)}
-.top .sub{color:#cfe3d7;max-width:62ch;margin-top:10px}
+.top{background:#f6faf8;color:var(--ink);box-shadow:inset 0 -1px 0 var(--line)}
+.top .sub{color:var(--mute);max-width:62ch;margin-top:10px}
 .head{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
-.pill{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid rgba(230,245,200,.35);background:transparent;color:#cfe3d7;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.pill b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(230,245,200,.16);font-size:12.5px}
-.pill[aria-current]{background:var(--lime);color:#00463c;border-color:var(--lime)}
-.pill[aria-current] b{background:#00463c;color:var(--lime)}
-.pill:hover{border-color:var(--lime)}
+.pill{font:600 14px Inter,sans-serif;border-radius:999px;padding:8px 14px;min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.pill b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--panel);color:var(--ink);font-size:12.5px}
+.pill[aria-current]{background:var(--lime);color:#0a3d34;border-color:#b6dc74}
+.pill[aria-current] b{background:#0c6a56;color:#f4fff8}
+.pill:hover{border-color:var(--top)}
 .pill:focus-visible,button:focus-visible,.code:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 .stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:stretch}
 .left{display:flex;flex-direction:column;gap:12px}
-.figwrap{flex:1;overflow-x:auto;border-radius:14px;background:rgba(0,0,0,.16);display:flex}
+.figwrap{flex:1;overflow-x:auto;border-radius:14px;background:#fff;border:1px solid var(--line);display:flex}
 .fig{position:relative;flex:1;min-width:640px;min-height:380px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-svg text{font:600 13.5px Inter,sans-serif;fill:var(--lime);paint-order:stroke;stroke:var(--top);stroke-width:4px}
-svg text.zone{font-size:12.5px;font-weight:500;fill:#9fc1b1}
-.st{fill:var(--top);stroke:var(--lime);stroke-width:3;transition:fill .3s}
-.st.vis{fill:var(--lime)}
+svg text{font:600 13.5px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px}
+svg text.zone{font-size:12.5px;font-weight:500;fill:var(--mute)}
+.st{fill:#fff;stroke:var(--top);stroke-width:2.5;transition:fill .3s}
+.st.vis{fill:var(--top)}
 .st.blk{fill:var(--coral);stroke:var(--coral)}
 #tok{transition:transform .6s cubic-bezier(.5,0,.2,1)}
 @media(prefers-reduced-motion:reduce){#tok{transition:none}}
 .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .cases{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 300px}
-.btn{font:600 14.5px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid rgba(230,245,200,.4);background:transparent;color:var(--lime);cursor:pointer}
-.btn:hover{background:rgba(230,245,200,.1)}
-.btn[aria-pressed=true]{background:var(--lime);color:#00463c}
+.btn{font:600 14.5px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.btn[aria-pressed=true]{background:var(--lime);color:#0a3d34;border-color:#b6dc74}
 .btn:disabled{opacity:.4;cursor:default}
 .nav{display:flex;gap:6px;align-items:center}
 .dots{display:flex;gap:5px;flex-wrap:wrap;padding-inline:4px}
-.dot{width:10px;height:10px;border-radius:50%;background:rgba(230,245,200,.3);border:0;padding:0;cursor:pointer}
-.dot.on{background:var(--lime)}.dot.x{background:var(--coral)}
-.card{background:var(--card);color:var(--ink);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);border:0;padding:0;cursor:pointer}
+.dot.on{background:var(--top)}.dot.x{background:var(--coral)}
+.card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
 .meta{font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .blocked{color:var(--bad);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:500;padding:5px 10px;border-radius:999px;background:var(--panel)}
 .chip i,.dm i{width:9px;height:9px;border-radius:50%;flex:none}
-.trap{border-left:4px solid var(--coral);background:light-dark(#fff1ee,#2a1714);padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px}
+.trap{border-left:4px solid var(--coral);background:#fff1ee;padding:10px 12px;border-radius:0 8px 8px 0;font-size:15px}
 .trap b{color:var(--bad)}
-.note{font-size:13.5px;color:#b5cdbf;margin:16px 0 0}
-.impl{margin-top:22px;background:#0b1e19;color:#dfeee5;border-radius:14px;overflow:hidden;scroll-margin-top:16px}
+.note{font-size:13.5px;color:var(--mute);margin:16px 0 0}
+.impl{margin-top:22px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow:hidden;scroll-margin-top:16px}
 .ihead{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;padding:14px 18px 10px}
-.ihead h3{color:var(--lime)}
+.ihead h3{color:var(--ink)}
 .ftabs{display:flex;gap:6px;flex-wrap:wrap}
-.ftab{font:600 13.5px ui-monospace,Menlo,monospace;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid rgba(230,245,200,.3);background:transparent;color:#cfe3d7;cursor:pointer}
-.ftab[aria-pressed=true]{background:var(--lime);color:#00463c;border-color:var(--lime)}
-.ftab .n{display:inline-block;min-width:1.6em;margin-left:6px;border-radius:999px;background:var(--rail);color:#00463c;font-size:12.5px;text-align:center}
-.inote{padding:0 18px 10px;color:#cfe3d7;font-size:15px;margin:0;border-bottom:1px solid rgba(230,245,200,.14)}
-.inote b{color:var(--lime)}
+.ftab{font:600 13.5px ui-monospace,Menlo,monospace;min-height:40px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.ftab[aria-pressed=true]{background:var(--lime);color:#0a3d34;border-color:#b6dc74}
+.ftab .n{display:inline-block;min-width:1.6em;margin-left:6px;border-radius:999px;background:#d7efb0;color:#0a3d34;font-size:12.5px;text-align:center}
+.inote{padding:0 18px 10px;color:var(--mute);font-size:15px;margin:0;border-bottom:1px solid var(--line)}
+.inote b{color:var(--ink)}
 .code{max-height:430px;overflow:auto;padding:10px 0 14px;font:13.5px/1.62 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .lines{display:inline-block;min-width:100%}
 .cl{display:flex;white-space:pre;padding-right:18px;border-left:4px solid transparent;transition:background .3s,opacity .3s}
-.cl .ln{flex:none;width:3.4em;text-align:right;padding-right:14px;color:#64806f;user-select:none}
-.code.focus .cl{opacity:.5}
-.code.focus .cl.hl{opacity:1;background:rgba(199,236,127,.15);border-left-color:var(--rail)}
-.code.focus.bk .cl.hl{background:rgba(255,111,89,.17);border-left-color:var(--coral)}
-.tk{color:#8cc8ff}.ts{color:#ffd88f}.tc{color:#86a497;font-style:italic}.th{color:#c7ec7f;font-weight:700}
+.cl .ln{flex:none;width:3.4em;text-align:right;padding-right:14px;color:#8aa097;user-select:none}
+.code.focus .cl{opacity:.45}
+.code.focus .cl.hl{opacity:1;background:rgba(12,106,86,.08);border-left-color:var(--top)}
+.code.focus.bk .cl.hl{background:rgba(232,93,76,.12);border-left-color:var(--coral)}
+.tk{color:#1a56c4}.ts{color:#8a5a00}.tc{color:#6b8078;font-style:italic}.th{color:#0c6a56;font-weight:700}
 .jump{font:600 14px Inter,sans-serif;background:none;border:0;padding:0;color:var(--d1);cursor:pointer;text-align:left;min-height:32px;text-decoration:underline;text-underline-offset:3px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,4vw,56px);align-items:start}
 .lead{color:var(--mute);max-width:62ch}
@@ -187,7 +186,7 @@ td.bad{color:var(--bad)}td.good{color:var(--ok);font-weight:600}
  <div class="wrap">
   <div class="head" style="margin-bottom:0">
    <div><h2>Practice questions</h2><p class="lead">Written in the exam's scenario style. Pick an answer to see why it is right or wrong, with the code for both the tempting answer and the right one. Want more? <a id="moreSets" href="practice.html">Four more sets of 8 for this scenario (A–D) &rarr;</a></p></div>
-   <div class="score"><b id="sc">0 / 0</b><span id="sct" class="lead">answered</span><button class="sbtn" id="reset">Reset</button></div>
+   <div class="score"><b id="sc">0 / 0</b><span id="sct" class="lead">answered</span><button class="sbtn" id="reset">Reset quiz</button></div>
   </div>
   <p class="lead savestate" data-save-state style="font-size:14px;margin:8px 0 0"></p>
   <div class="quiz" id="quiz"></div>
@@ -228,9 +227,11 @@ const TAG=/\s*⟦([\w,-]*)⟧\s*$/;
 SC.forEach(s=>{for(const k in s.files){const f=s.files[k];f.lines=f.src.split('\n').map(l=>{const m=l.match(TAG);return {t:m?l.slice(0,m.index):l,g:m?m[1].split(','):[]}})}});
 
 const hot=window.claude?.hot?.data??{};
-let cur=hot.cur??1,pos=hot.pos??{},ans=hot.ans??{},timer=null,file=null;
+const place=Progress.get('cca-lab-place',null);
+let cur=hot.cur??place?.cur??1,pos=(hot.pos&&Object.keys(hot.pos).length?hot.pos:null)??place?.pos??{},ans=hot.ans??{},timer=null,file=null;
 SC.forEach(s=>{pos[s.n]=pos[s.n]||{ci:0,si:0};if(!ans[s.n])ans[s.n]=Progress.get('cca-s'+s.n+'-quiz',{})});
 const saveLab=n=>Progress.set('cca-s'+n+'-quiz',ans[n]);
+const savePlace=()=>Progress.set('cca-lab-place',{cur,pos});
 window.claude?.hot?.snapshot?.(()=>({cur,pos,ans}));
 const S=()=>SC.find(s=>s.n===cur)||SC[0];
 const P=()=>pos[S().n];
@@ -258,19 +259,19 @@ const pt=p=>{const st=S().map.st;if(typeof p==='string')return [st[p].x*W,st[p].
 const pl=(pts,a)=>`<polyline points="${pts.map(p=>pt(p).join(',')).join(' ')}" fill="none" stroke-linejoin="round" stroke-linecap="round" ${a}/>`;
 function draw(){
  W=fig.clientWidth;H=fig.clientHeight;const m=S().map;let h='';
- (m.zones||[]).forEach(z=>{h+=`<rect x="${z.x*W}" y="${z.y*H}" width="${z.w*W}" height="${z.h*H}" rx="12" fill="rgba(230,245,200,.06)" stroke="rgba(230,245,200,.18)" stroke-dasharray="4 5"/><text class="zone" x="${z.x*W+12}" y="${z.y*H+20}">${esc(z.l)}</text>`});
- m.lines.forEach(l=>{h+=l.kind==='main'?pl(l.pts,'stroke="var(--rail)" stroke-width="8"'):pl(l.pts,`stroke="rgba(230,245,200,.38)" stroke-width="6" ${l.dash?'stroke-dasharray="2 12"':''}`)});
+ (m.zones||[]).forEach(z=>{h+=`<rect x="${z.x*W}" y="${z.y*H}" width="${z.w*W}" height="${z.h*H}" rx="12" fill="rgba(12,106,86,.05)" stroke="rgba(12,106,86,.22)" stroke-dasharray="4 5"/><text class="zone" x="${z.x*W+12}" y="${z.y*H+20}">${esc(z.l)}</text>`});
+ m.lines.forEach(l=>{h+=l.kind==='main'?pl(l.pts,'stroke="var(--ok)" stroke-width="8"'):pl(l.pts,`stroke="rgba(12,70,60,.28)" stroke-width="6" ${l.dash?'stroke-dasharray="2 12"':''}`)});
  for(const k in m.st){const s=m.st[k],[x,y]=pt(k),L=s.l;let tx=x,ty,an='middle';
   if(s.lp==='b')ty=y+28;else if(s.lp==='r'){tx=x+20;ty=y-4;an='start'}else if(s.lp==='l'){tx=x-20;ty=y-4;an='end'}else ty=y-38;
   h+=`<circle class="st" data-k="${k}" cx="${x}" cy="${y}" r="9"/><text x="${tx}" y="${ty}" text-anchor="${an}"><tspan x="${tx}">${esc(L[0])}</tspan>${L[1]?`<tspan x="${tx}" dy="16">${esc(L[1])}</tspan>`:''}</text>`}
- h+=`<g id="tok" style="transition:none"><circle r="20" fill="none" stroke="var(--lime)" stroke-width="3"/><circle r="5" fill="var(--lime)"/></g>`;
+ h+=`<g id="tok" style="transition:none"><circle r="20" fill="none" stroke="var(--ok)" stroke-width="3"/><circle r="5" fill="var(--ok)"/></g>`;
  svg.innerHTML=h;mark(true)}
 function mark(instant){
  const c=S().cases[P().ci],st=c.steps[P().si],seen=new Set(c.steps.slice(0,P().si+1).map(x=>x.s));
  svg.querySelectorAll('.st').forEach(n=>{const k=n.dataset.k;n.setAttribute('class','st'+(seen.has(k)?' vis':'')+(k===st.s&&st.blk?' blk':''));n.setAttribute('r',k===st.s?12:9)});
  const t=$('tok');if(!t)return;const [x,y]=pt(st.s);
  if(!instant)t.style.transition='';t.style.transform=`translate(${x}px,${y}px)`;
- const c2=st.blk?'var(--coral)':'var(--lime)';t.firstElementChild.setAttribute('stroke',c2);t.lastElementChild.setAttribute('fill',c2)}
+ const c2=st.blk?'var(--coral)':'var(--ok)';t.firstElementChild.setAttribute('stroke',c2);t.lastElementChild.setAttribute('fill',c2)}
 const ro=new ResizeObserver(draw);ro.observe(fig);
 
 /* code panel */
@@ -296,6 +297,7 @@ function render(){
   ${st.x?`<div class="trap"><b>Exam trap.</b> ${esc(st.x)}</div>`:''}
   <button class="jump" id="tocode">Implementation: ${esc(sc.files[f0].n)}, lines ${rng(hits(f0,tags))} ↓</button>`;
  $('tocode').onclick=()=>$('impl').scrollIntoView({behavior:'smooth'});
+ savePlace();
  const last=sc.cases.length-1;$('prev').disabled=P().si===0&&P().ci===0;$('next').disabled=P().si===c.steps.length-1&&P().ci===last;
  file=f0;code(true);mark(false)}
 function go(d){const p=P(),cs=S().cases;
@@ -327,7 +329,7 @@ function quiz(){
  const n=Object.keys(A).length,r=Object.entries(A).filter(([i,a])=>sc.quiz[i]&&sc.quiz[i].a===a).length;
  $('sc').textContent=`${r} / ${n}`;$('sct').textContent=n===sc.quiz.length?`correct, all ${n} answered`:`correct of ${n} answered`;}
 $('quiz').onclick=e=>{const g=e.target.closest('[data-go]');if(g){const [c,s]=S().quiz[g.dataset.go].go;goTo(c,s);return}const b=e.target.closest('.opt');if(b){ans[S().n][b.dataset.q]=+b.dataset.o;saveLab(S().n);quiz();matrix()}};
-$('reset').onclick=()=>{ans[S().n]={};saveLab(S().n);quiz();matrix()};
+$('reset').onclick=()=>{if(!Progress.confirmClear('this lab quiz'))return;ans[S().n]={};Progress.clear('cca-s'+S().n+'-quiz',{});quiz();matrix()};
 function matrix(){
  $('mx').innerHTML=`<thead><tr><th>Scenario</th>${DK.map(k=>`<th title="${esc(D[k].n)}">${k}</th>`).join('')}<th>Practice</th><th></th></tr></thead><tbody>${SC.map(s=>{const A=ans[s.n],r=Object.entries(A).filter(([i,a])=>s.quiz[i]&&s.quiz[i].a===a).length;return `<tr class="${s.n===cur?'cur':''}"><td><b>${s.n}. ${esc(s.title)}</b><span class="idea">${esc(s.short)}</span></td>${DK.map(k=>`<td>${s.dom.includes(k)?`<span class="on" style="background:${col(k)}" aria-label="${k}"></span>`:''}</td>`).join('')}<td class="tally">${r} / ${s.quiz.length}</td><td><button class="show" data-n="${s.n}">${s.n===cur?'Open now':'Open lab'}</button></td></tr>`}).join('')}</tbody>`}
 $('mx').onclick=e=>{const b=e.target.closest('[data-n]');if(b){location.hash='s'+b.dataset.n;document.querySelector('.top').scrollIntoView({behavior:'smooth'})}};

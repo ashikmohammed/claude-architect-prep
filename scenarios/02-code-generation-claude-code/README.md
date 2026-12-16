@@ -58,12 +58,12 @@ Practice questions with code for each answer: [`QUIZ.md`](QUIZ.md).
 
 | File | Language | Lines |
 |---|---|---|
-| [`code/CLAUDE.md`](code/CLAUDE.md) | markdown | 12 |
-| [`code/home/.claude/CLAUDE.md`](code/home/.claude/CLAUDE.md) | markdown | 7 |
-| [`code/.claude/rules/testing.md`](code/.claude/rules/testing.md) | markdown | 9 |
-| [`code/.claude/settings.json`](code/.claude/settings.json) | json | 19 |
-| [`code/.claude/skills/map-usages/SKILL.md`](code/.claude/skills/map-usages/SKILL.md) | markdown | 12 |
-| [`code/session.sh`](code/session.sh) | bash | 18 |
+| [`code/CLAUDE.md`](code/CLAUDE.md) | markdown | 18 |
+| [`code/home/.claude/CLAUDE.md`](code/home/.claude/CLAUDE.md) | markdown | 11 |
+| [`code/.claude/rules/testing.md`](code/.claude/rules/testing.md) | markdown | 12 |
+| [`code/.claude/settings.json`](code/.claude/settings.json) | json | 20 |
+| [`code/.claude/skills/map-usages/SKILL.md`](code/.claude/skills/map-usages/SKILL.md) | markdown | 16 |
+| [`code/session.sh`](code/session.sh) | bash | 25 |
 | `scenario.js` | the lab's data: map, cases, tagged code, traps, quiz | |
 | `assets/` | 4 screenshots of the lab | |
 

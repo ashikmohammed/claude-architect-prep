@@ -57,8 +57,8 @@ Practice questions with code for each answer: [`QUIZ.md`](QUIZ.md).
 
 | File | Language | Lines |
 |---|---|---|
-| [`code/agent_sdk.py`](code/agent_sdk.py) | python | 115 |
-| [`code/loop.py`](code/loop.py) | python | 22 |
+| [`code/agent_sdk.py`](code/agent_sdk.py) | python | 146 |
+| [`code/loop.py`](code/loop.py) | python | 31 |
 | `scenario.js` | the lab's data: map, cases, tagged code, traps, quiz | |
 | `assets/` | 4 screenshots of the lab | |
 

@@ -54,11 +54,11 @@ Practice questions with code for each answer: [`QUIZ.md`](QUIZ.md).
 
 | File | Language | Lines |
 |---|---|---|
-| [`code/tool_trace.txt`](code/tool_trace.txt) | bash | 16 |
-| [`code/tools/tickets_server.py`](code/tools/tickets_server.py) | python | 32 |
-| [`code/.mcp.json`](code/.mcp.json) | json | 9 |
-| [`code/setup.sh`](code/setup.sh) | bash | 8 |
-| [`code/.claude/skills/release-notes/SKILL.md`](code/.claude/skills/release-notes/SKILL.md) | markdown | 14 |
+| [`code/tool_trace.txt`](code/tool_trace.txt) | bash | 24 |
+| [`code/tools/tickets_server.py`](code/tools/tickets_server.py) | python | 46 |
+| [`code/.mcp.json`](code/.mcp.json) | json | 10 |
+| [`code/setup.sh`](code/setup.sh) | bash | 11 |
+| [`code/.claude/skills/release-notes/SKILL.md`](code/.claude/skills/release-notes/SKILL.md) | markdown | 17 |
 | `scenario.js` | the lab's data: map, cases, tagged code, traps, quiz | |
 | `assets/` | 4 screenshots of the lab | |
 

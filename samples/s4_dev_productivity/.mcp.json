@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "tickets": {
+      "command": "${TICKETS_PYTHON:-python3}",
+      "args": ["tools/tickets_server.py"],
+      "env": { "TICKETS_DB": "${TICKETS_DB:-tools/tickets.json}" }
+    }
+  }
+}

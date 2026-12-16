@@ -1,0 +1,11 @@
+NORTHWIND SUPPLY
+Invoice number: INV-1044          Issue date: 2 March 2026
+Bill to: Contoso Retail, PO number: PO-7781
+
+Description                 Qty   Unit price    Amount
+USB-C cable, 2 m              2        15.00     30.00
+Wall charger 65 W             1        42.50     42.50
+
+Subtotal                                         72.50
+Tax (8%)                                          5.80
+TOTAL DUE                                        78.30

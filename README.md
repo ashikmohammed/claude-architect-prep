@@ -2,6 +2,8 @@
 
 **New here? Open `fundamentals.html` first:** a 9-step visual guide to the basics (API call, context, structured output, tools, agent loop, hooks, MCP, subagents, Claude Code), an overview of the six scenarios, and 17 practice questions with explanations.
 
+**Working samples: [`samples/`](samples/).** A runnable version of each of the six scenarios, run against Claude: an Agent SDK support agent with hooks, Claude Code with CLAUDE.md, rules, hooks and a skill, a coordinator with subagents, a real MCP server, a CI review gate with a JSON schema, and validated extraction with retry and batches. Samples 1–5 run on a Claude Code login; `bash samples/check_all.sh` runs the offline checks.
+
 **Practice sets: `practice.html`.** Four sets of 8 questions per scenario (192 in total): Sets A and B (`practice/questions.js`) and a separate, newer pair, Sets C and D (`practice/more.js`), weighted toward D1, each mapped to a task statement in Anthropic's official exam guide (v1.0, July 2026), including select-two items, with per-option explanations, domain accuracy and saved progress.
 
 **Core concept cards.** 38 cards (5–8 per scenario) in `concepts/cards.js`, also written to each scenario folder as `CONCEPTS.md`. Each gives the idea, the tempting vs the architect's answer, a rule of thumb and the details. They appear in the Scenario Lab, above each practice set, and as a link on every question once answered. `node tools/check_concepts.js` confirms every practice, mock and lab question maps to a card.

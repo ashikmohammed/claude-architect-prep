@@ -41,14 +41,28 @@ cases:[
  {s:'human',t:'Reviewers see why each record is there',b:'The queue shows the failing check, the uncertain fields and the page they came from, so a reviewer can fix a record in seconds.',c:'scan_7730: total mismatch (subtotal + tax != total)\n  low confidence: tax   page: 2',d:[['D5','Human review routing']],im:['schema',['conf','prov'],'<b>low_confidence_fields</b> and the page reference travel with the record.']},
  {s:'audit',t:'Sample by type to keep score',b:'The weekly audit samples each document type separately.',c:'handwritten: 81% -> add two handwritten examples\nto the few-shot set',d:[['D5','Stratified sampling'],['D4','Few-shot examples']],im:['extract',['few'],'A weak type is fixed with <b>examples</b> of that type.']}]}],
 files:{
-schema:{n:'schema.py',lang:'py',src:`from enum import Enum
+schema:{n:'schema.py',lang:'py',src:`"""Invoice record for scenario 6. Exam domain D4, task 4.3 (schema design).
+
+This model is the contract the API enforces: messages.parse(output_format=Invoice),
+or the same schema as strict tool input / json_schema. The API then refuses
+output that is not this shape. "Return only JSON" in the prompt does not.
+
+A strict schema removes syntax errors and wrong types. It does not check
+that line items add up. That is validate.py (task 4.4).
+
+Exam traps this file is built to avoid:
+- Required field + data the document lacks = the model invents a value.
+- A closed enum with no escape forces the nearest wrong category.
+"""
+from enum import Enum
 from typing import Optional
 from pydantic import BaseModel, Field
 
+# "other" plus category_detail. Do not make the model pick the closest label.
 class Category(str, Enum):  ⟦enum⟧
     goods = "goods"  ⟦enum⟧
     services = "services"  ⟦enum⟧
-    other = "other"  # use with category_detail instead of a wrong fit  ⟦enum⟧
+    other = "other"  ⟦enum⟧
 
 class LineItem(BaseModel):
     description: str
@@ -58,54 +72,88 @@ class LineItem(BaseModel):
 
 class Invoice(BaseModel):
     vendor: str
-    invoice_number: str
+    invoice_number: str  # always present, so required is safe
+    # Put the date format on the field, next to the schema, not only in prose.
     issue_date: str = Field(description="YYYY-MM-DD")  ⟦fmt⟧
+    # Often absent. Optional + "null if absent". A required str gets a fake PO.
     po_number: Optional[str] = Field(  ⟦null⟧
         default=None, description="null if the document has no PO number")  ⟦null⟧
     category: Category  ⟦enum⟧
-    category_detail: Optional[str] = None  ⟦enum⟧
+    category_detail: Optional[str] = None  # only when category is "other"  ⟦enum⟧
     line_items: list[LineItem]
     subtotal: float
     tax: float
     total: float
-    stated_total_page: Optional[int] = None  # where the total was found  ⟦prov⟧
+    # D5 provenance: where a reviewer should look. Stay null if the page is unknown.
+    # Retrying will not invent a page the scan does not show (task 4.4).
+    stated_total_page: Optional[int] = None  ⟦prov⟧
+    # Fields the model could not read. route() sends these to a person (task 5.5).
     low_confidence_fields: list[str] = Field(  ⟦conf⟧
         default_factory=list, description="fields you could not read with certainty")  ⟦conf⟧`},
-extract:{n:'extract.py',lang:'py',src:`import anthropic
+extract:{n:'extract.py',lang:'py',src:`"""One Claude call per invoice. Exam domain D4.
+
+output_format (task 4.3) makes the API enforce Invoice. Parsing cannot fail
+because the text was prose. The returned object can still have wrong totals.
+
+feedback (task 4.4) is the retry. Send the original document, the failed
+extraction's errors, and which fields to fix. "Try again" is the trap.
+
+EXAMPLES (task 4.2) teach layouts the schema cannot describe: a handwritten
+total, a missing PO left as null. A weak document type is fixed by adding
+examples of that type, not by making a present field optional.
+"""
+import anthropic
 from schema import Invoice
 from examples import EXAMPLE_1_TEXT, EXAMPLE_1_JSON
 
 client = anthropic.Anthropic()
 
+# "null, never estimate" is what keeps Optional fields honest.
 SYSTEM = """Extract invoice data. Use only what the document states.
 If a field is not in the document, return null. Never estimate it.
 List any field you could not read with certainty in low_confidence_fields."""
 
+# Few-shot pair: user shows a messy invoice, assistant shows the record.
 EXAMPLES = [  ⟦few⟧
-    # Handwritten total and no PO: po_number is null  ⟦few⟧
+    # Handwritten total and no PO: po_number is null, not invented.  ⟦few⟧
     {"role": "user", "content": EXAMPLE_1_TEXT},  ⟦few⟧
     {"role": "assistant", "content": EXAMPLE_1_JSON},  ⟦few⟧
 ]  ⟦few⟧
 
 def extract(doc_text, feedback=None):  ⟦call⟧
-    content = doc_text  ⟦call⟧
+    content = doc_text  # the document goes on every attempt, including retries  ⟦call⟧
     if feedback:  ⟦retry⟧
+        # Name the failed checks. Do not say "there were errors".
         content += ("\\n\\nYour previous extraction failed these checks:\\n"  ⟦retry⟧
                     f"{feedback}\\nRe-read the document and correct only those fields.")  ⟦retry⟧
     resp = client.messages.parse(  ⟦call⟧
         model="claude-opus-5-5",  ⟦call⟧
-        max_tokens=16000,  ⟦call⟧
+        max_tokens=16000,  # caps the answer, not how well a long document is read  ⟦call⟧
         system=SYSTEM,  ⟦call⟧
         messages=EXAMPLES + [{"role": "user", "content": content}],  ⟦call⟧
-        output_format=Invoice,  # the API enforces the schema  ⟦call⟧
+        output_format=Invoice,  # API enforces the schema; prompt wording does not  ⟦call⟧
     )  ⟦call⟧
-    return resp.parsed_output  # a validated Invoice  ⟦call⟧`},
-validate:{n:'validate.py',lang:'py',src:`from extract import extract
+    return resp.parsed_output  # an Invoice. Shape is valid. Meaning is not checked yet.  ⟦call⟧`},
+validate:{n:'validate.py',lang:'py',src:`"""Meaning checks, a bounded retry, then a person. D4 task 4.4, D5 task 5.5.
+
+check() runs after the schema has already passed. Valid JSON with a bad
+sum is still a failure. The error text is specific so the retry can fix
+a misread amount ("line 3 is 120, not 60").
+
+process() stops after two retries. A retry can fix a misreading. It cannot
+find a PO number or a tax figure that is not on the page. Looping until
+every field is filled is the trap.
+
+route() does not use the model's self-rated confidence score. It uses
+facts: failed checks, and the fields the model listed as unreadable.
+"""
+from extract import extract
 
 def check(inv):  ⟦val⟧
     errors = []  ⟦val⟧
     items = round(sum(i.amount for i in inv.line_items), 2)  ⟦val⟧
     if items != round(inv.subtotal, 2):  ⟦val⟧
+        # Say both numbers. "Totals look wrong" is not feedback the model can use.
         errors.append(f"line items sum to {items}, subtotal says {inv.subtotal}")  ⟦val⟧
     if round(inv.subtotal + inv.tax, 2) != round(inv.total, 2):  ⟦val⟧
         errors.append(f"subtotal + tax = {inv.subtotal + inv.tax:.2f}, total says {inv.total}")  ⟦val⟧
@@ -113,50 +161,91 @@ def check(inv):  ⟦val⟧
 
 def process(doc_text, max_retries=2):  ⟦loop⟧
     inv = extract(doc_text)  ⟦loop⟧
-    for _ in range(max_retries):  ⟦loop⟧
+    for _ in range(max_retries):  # cap is the point: then a person, not another retry  ⟦loop⟧
         errors = check(inv)  ⟦loop⟧
         if not errors:  ⟦loop⟧
             break  ⟦loop⟧
-        inv = extract(doc_text, feedback="\\n".join(errors))  # the specific errors  ⟦loop⟧
-    return inv, check(inv)  ⟦loop⟧
+        # Same document again, plus these errors. Not a stronger system prompt.
+        inv = extract(doc_text, feedback="\\n".join(errors))  ⟦loop⟧
+    return inv, check(inv)  # leftover errors mean the source and the record disagree  ⟦loop⟧
 
 def route(inv, errors):  ⟦route⟧
+    # Same rule for one invoice and for the overnight batch.
     if errors or inv.low_confidence_fields:  ⟦route⟧
-        return "human_review"  # failing checks travel with the record  ⟦route⟧
+        return "human_review"  # the failed check and the field names go with the record  ⟦route⟧
     return "auto_store"  ⟦route⟧`},
-batch:{n:'batch.py',lang:'py',src:`from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
+batch:{n:'batch.py',lang:'py',src:`"""50,000 invoices overnight. Exam domain D4, task 4.5 (Message Batches).
+
+Use a batch when nobody is waiting on a single result. It costs less and
+can take up to 24 hours, with no guarantee sooner. A 14-hour deadline, a
+pre-merge check, or a customer on the phone needs the synchronous API.
+
+Each request is one shot: the same system prompt, few-shot examples, and
+schema as extract.py. A batch request cannot run a multi-turn tool loop.
+
+custom_id is the document's own id. Results come back in any order, so
+never match them by position. On failure, resubmit only those custom_ids,
+after a fix (for example splitting a document that was too long). Do not
+resubmit all 50,000.
+"""
+from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
 from anthropic.types.messages.batch_create_params import Request
 from extract import client, SYSTEM, EXAMPLES
 import json
-INVOICE_JSON_SCHEMA = json.load(open("invoice_schema.json"))  # strict JSON schema of Invoice
+# Same Invoice contract as extract.py, written out as JSON Schema for the batch API.
+INVOICE_JSON_SCHEMA = json.load(open("invoice_schema.json"))
 
-# Overnight and non-blocking: lower cost, results within 24 hours  ⟦batch⟧
-batch = client.messages.batches.create(requests=[  ⟦batch⟧
-    Request(  ⟦batch⟧
-        custom_id=doc.id,  ⟦cid⟧
-        params=MessageCreateParamsNonStreaming(  ⟦batch⟧
-            model="claude-opus-5-5", max_tokens=16000, system=SYSTEM,  ⟦batch⟧
-            messages=EXAMPLES + [{"role": "user", "content": doc.text}],  ⟦batch⟧
-            output_config={"format": {"type": "json_schema",  ⟦batch⟧
-                                      "schema": INVOICE_JSON_SCHEMA}},  ⟦batch⟧
-        ),  ⟦batch⟧
-    )  ⟦batch⟧
-    for doc in tonights_docs  ⟦batch⟧
-])  ⟦batch⟧
+def submit(docs, save, resubmit):
+    # Non-blocking. Results by morning, not while a person waits on this call.  ⟦batch⟧
+    batch = client.messages.batches.create(requests=[  ⟦batch⟧
+        Request(  ⟦batch⟧
+            custom_id=doc.id,  # the invoice id, so a result maps back to its scan  ⟦cid⟧
+            params=MessageCreateParamsNonStreaming(  ⟦batch⟧
+                model="claude-opus-5-5", max_tokens=16000, system=SYSTEM,  ⟦batch⟧
+                messages=EXAMPLES + [{"role": "user", "content": doc.text}],  ⟦batch⟧
+                output_config={"format": {"type": "json_schema",  ⟦batch⟧
+                                          "schema": INVOICE_JSON_SCHEMA}},  ⟦batch⟧
+            ),  ⟦batch⟧
+        )  ⟦batch⟧
+        for doc in docs  ⟦batch⟧
+    ])  ⟦batch⟧
 
-# Next morning: results arrive in any order, so key them by custom_id  ⟦cid⟧
-for r in client.messages.batches.results(batch.id):  ⟦cid⟧
-    if r.result.type == "succeeded":  ⟦cid⟧
-        save(r.custom_id, r.result.message)  ⟦cid⟧
-    else:  ⟦cid⟧
-        resubmit(r.custom_id)  # errored, canceled or expired  ⟦cid⟧`},
-audit:{n:'audit.py',lang:'py',src:`import random
+    # Order is not submission order. Key by custom_id.  ⟦cid⟧
+    for r in client.messages.batches.results(batch.id):  ⟦cid⟧
+        if r.result.type == "succeeded":  ⟦cid⟧
+            save(r.custom_id, r.result.message)  # still run validate.check on the record  ⟦cid⟧
+        else:  ⟦cid⟧
+            resubmit(r.custom_id)  # this id only: errored, canceled, or expired  ⟦cid⟧
 
-# Accuracy per document type, not one overall number  ⟦strat⟧
+if __name__ == "__main__":
+    import os
+    from examples import tonight
+    def save(cid, message):
+        print("saved", cid)
+    def resubmit(cid):
+        print("resubmit", cid)
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        print("ANTHROPIC_API_KEY is not set; batch was not submitted")
+    else:
+        submit(tonight(), save, resubmit)`},
+audit:{n:'audit.py',lang:'py',src:`"""How accurate is the pipeline? Exam domain D5, task 5.5.
+
+One overall figure is the trap. 97% can be almost all printed invoices,
+while handwritten ones sit at 81% and disappear inside the average.
+A random sample of 100 is mostly the common type, so it repeats the lie.
+
+Draw a fixed number per document type (stratified). Keep sampling the
+high-confidence records too: new layouts show up after you stop reviewing
+everything. A weak type is fixed with few-shot examples of that type
+(extract.EXAMPLES), not by trusting the headline accuracy.
+"""
+import random
+
 def audit_sample(records, per_type=25):  ⟦strat⟧
     by_type = {}  ⟦strat⟧
     for r in records:  ⟦strat⟧
         by_type.setdefault(r.doc_type, []).append(r)  ⟦strat⟧
+    # min() so a rare type with 4 records is fully checked, not crashed on.
     return {t: random.sample(rs, min(per_type, len(rs)))  ⟦strat⟧
             for t, rs in by_type.items()}  ⟦strat⟧`}},
 traps:[

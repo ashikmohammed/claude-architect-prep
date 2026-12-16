@@ -1,3 +1,8 @@
+<!-- Exam D4 and D5. "Be conservative" or "only important issues" does not
+     cut false positives. Name what to report, what to skip, what high and
+     medium mean, and show one example of each. prior.json is the previous
+     run so a re-run does not post the same comment again. -->
+
 Review the changes in pr.diff for this repository.
 Report only:
 - bugs: wrong results, crashes, data loss, race conditions

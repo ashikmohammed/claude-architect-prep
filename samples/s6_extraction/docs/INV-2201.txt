@@ -1,0 +1,10 @@
+FABRIKAM CONSULTING
+Invoice INV-2201, issued 2026-04-11. No purchase order.
+
+Services
+  Architecture review, 6 hours at 180.00          1,080.00
+  Workshop facilitation, 1 day at 950.00            950.00
+
+Subtotal                                          2,030.00
+VAT 10%                                             203.00
+Total                                             2,323.00

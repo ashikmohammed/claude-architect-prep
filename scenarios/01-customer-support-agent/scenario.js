@@ -516,15 +516,30 @@
   "agent": {
    "n": "agent_sdk.py",
    "lang": "py",
-   "src": `import json
+   "src": `"""Support agent on the Claude Agent SDK. Exam domains D1, D2, D5.
+
+The model chooses the next tool. Code enforces the rules that must always hold.
+- D1 task 1.5: "verify before refund" and the $500 cap are refund_gate, a
+  PreToolUse hook. Louder wording in SYSTEM_PROMPT does not make it reliable.
+- D2 task 2.1: a wrong tool is fixed by rewriting its description (what it
+  returns, when not to use it). A router in front of the agent is the trap.
+- D2 task 2.2: a failure is errorCategory + isRetryable + message. "Operation
+  failed", an empty success, or a silent absolute value hides the recovery.
+- D5 task 5.1: case_facts is attached on every turn. A bigger context window
+  does not keep amounts and order ids exact after a long chat.
+- D5 task 5.2: escalate when the customer asks, policy is silent, or no
+  progress is possible. Negative sentiment and low confidence are not triggers.
+"""
+import json
 from datetime import datetime, timezone
 from claude_agent_sdk import (
     ClaudeAgentOptions, ClaudeSDKClient, HookMatcher,
     create_sdk_mcp_server, tool,
 )
-# crm, orders, payments, helpdesk, text_of: your backend helpers (stubbed)
+from backends import crm, orders, payments, helpdesk
 
 REFUND_LIMIT = 500.00  ⟦limit⟧
+# Session state the hook reads. The model must not be the one that sets "verified".
 case_facts = {"customer_id": None, "verified": False}  ⟦facts⟧
 
 SYSTEM_PROMPT = """You resolve customer support cases.
@@ -532,7 +547,7 @@ Verify the customer before any order or refund action.
 Escalate when the customer asks for a person, when policy
 does not cover the case, or when a tool tells you to."""
 
-# Tools: one job each; the description says when (and when not) to use it
+# D2: one job each. The description is how the model chooses. Say when NOT to use it.
 @tool("get_customer",  ⟦desc⟧
       "Find and verify a customer by email or phone. Returns "  ⟦desc⟧
       "customer_id and verified flag. Call BEFORE any order or "  ⟦desc⟧
@@ -548,7 +563,7 @@ async def get_customer(args):
       "date, delivery status. Needs a verified customer first.",  ⟦desc⟧
       {"order_id": str})  ⟦desc⟧
 async def lookup_order(args):
-    return ok(orders.get(args["order_id"]))  # raw record, ~40 fields
+    return ok(orders.get(args["order_id"]))  # raw record, ~40 fields; trim_order shrinks it
 
 @tool("process_refund",
       "Refund an order to the original payment method.",
@@ -570,10 +585,10 @@ async def process_refund(args):
       {"customer_id": str, "order_id": str, "amount": float,  ⟦esc⟧
        "issue": str, "checked": list, "reason": str, "suggested": str})  ⟦esc⟧
 async def escalate_to_human(args):  ⟦esc⟧
-    ticket = helpdesk.create(handoff=args)  # structured, not a transcript  ⟦esc⟧
+    ticket = helpdesk.create(handoff=args)  # ids, amount, what was tried; not the chat log  ⟦esc⟧
     return ok({"ticket": ticket.id})  ⟦esc⟧
 
-# Hooks: business rules enforced in code, not only in the prompt
+# D1: PreToolUse can deny the call. A prompt line "always verify first" cannot.
 async def refund_gate(input_data, tool_use_id, context):  ⟦gate,limit,allow⟧
     amount = input_data["tool_input"]["amount"]  ⟦gate,limit⟧
     if not case_facts["verified"]:  ⟦gate⟧
@@ -583,6 +598,22 @@ async def refund_gate(input_data, tool_use_id, context):  ⟦gate,limit,allow⟧
                     "Use escalate_to_human.")  ⟦limit⟧
     return {}  # no objection: the call goes ahead  ⟦allow⟧
 
+def text_of(tool_response):  ⟦trim⟧
+    """The SDK may pass a string, one block, or a list of blocks."""  ⟦trim⟧
+    if isinstance(tool_response, list):  ⟦trim⟧
+        for block in tool_response:  ⟦trim⟧
+            if isinstance(block, dict) and isinstance(block.get("text"), str):  ⟦trim⟧
+                return block["text"]  ⟦trim⟧
+        return json.dumps(tool_response)  ⟦trim⟧
+    if isinstance(tool_response, dict):  ⟦trim⟧
+        if isinstance(tool_response.get("text"), str):  ⟦trim⟧
+            return tool_response["text"]  ⟦trim⟧
+        if "content" in tool_response:  ⟦trim⟧
+            return text_of(tool_response["content"])  ⟦trim⟧
+    if isinstance(tool_response, str):  ⟦trim⟧
+        return tool_response  ⟦trim⟧
+    return json.dumps(tool_response)  ⟦trim⟧
+
 async def trim_order(input_data, tool_use_id, context):  ⟦trim⟧
     raw = json.loads(text_of(input_data["tool_response"]))  ⟦trim⟧
     slim = {k: raw[k] for k in ("order_id", "item", "amount", "status")}  ⟦trim⟧
@@ -590,7 +621,7 @@ async def trim_order(input_data, tool_use_id, context):  ⟦trim⟧
         raw["placed"], timezone.utc).date().isoformat()  ⟦trim⟧
     case_facts["order"] = slim  ⟦trim,facts⟧
     return {"hookSpecificOutput": {"hookEventName": "PostToolUse",  ⟦trim⟧
-            "updatedToolOutput": json.dumps(slim)}}  # what Claude sees  ⟦trim⟧
+            "updatedToolOutput": json.dumps(slim)}}  # model sees names and ISO dates, not raw codes  ⟦trim⟧
 
 async def inject_case_facts(input_data, tool_use_id, context):  ⟦facts⟧
     return {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",  ⟦facts⟧
@@ -609,7 +640,7 @@ def error(category, retryable, msg):  ⟦err⟧
     return {"content": [{"type": "text", "text": json.dumps(body)}],  ⟦err⟧
             "is_error": True}  ⟦err⟧
 
-# Wire it together: four tools, three hooks
+# Four tools for this role, not every tool on the server. Hooks are wired by event.
 support = create_sdk_mcp_server("support", "1.0.0", tools=[  ⟦wire⟧
     get_customer, lookup_order, process_refund, escalate_to_human])  ⟦wire⟧
 options = ClaudeAgentOptions(  ⟦wire⟧
@@ -635,7 +666,16 @@ async def handle(message):
   "loop": {
    "n": "loop.py",
    "lang": "py",
-   "src": `# What the Agent SDK runs for you: the agentic loop on the Messages API
+   "src": `"""The loop the Agent SDK runs for you. Exam domain D1, task 1.1.
+
+stop_reason "tool_use" means run the tools and continue. Anything else,
+including "end_turn", means Claude is done. Do not scan the reply text for
+"done". The range(25) cap is only a safety net for a stuck loop.
+
+Each request sends the full messages list. The API stores nothing between
+calls. A tool_result sits in the next user message, after the assistant
+message that asked for the tool, with the same tool_use id.
+"""
 import anthropic
 
 client = anthropic.Anthropic()

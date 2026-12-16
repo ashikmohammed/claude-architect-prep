@@ -1,3 +1,10 @@
+# Exam D3 and D5. Two ways to start, chosen by the task, not by habit.
+# A is many files and an open design: plan mode. Explore with the forked
+# skill, propose the files, wait for approval, then edit. When tests fail,
+# quote the expected and actual result and say what must not change.
+# "Still broken, try again" does not converge. /compact keeps the plan
+# when the session gets long, instead of starting over or stuffing more in.
+# B is one clear bug with an example: skip plan mode and edit directly.
 # A. Multi-file migration: explore, plan, then execute
 claude --permission-mode plan
 > /map-usages getSession

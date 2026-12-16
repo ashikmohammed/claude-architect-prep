@@ -1,3 +1,9 @@
+# Exam D3 and D4. claude -p is print mode: one prompt, then the process exits.
+# Without -p the job hangs waiting for a person who is not there.
+# --output-format json and --json-schema are how a script reads the review.
+# Regex over the prose is the trap.
+# --allowedTools is the CI permission boundary. Project rules stay in CLAUDE.md,
+# not pasted into this workflow file.
 name: claude-review
 on:
   pull_request:

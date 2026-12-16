@@ -1,0 +1,17 @@
+country,year,units_sold_thousands,subsidy_scheme
+Germany,2024,356,yes
+Germany,2025,301,yes
+France,2024,620,yes
+France,2025,642,yes
+Italy,2024,410,yes
+Italy,2025,345,reduced
+Poland,2024,190,yes
+Poland,2025,212,yes
+Netherlands,2024,165,yes
+Netherlands,2025,171,yes
+Sweden,2024,240,no
+Sweden,2025,236,no
+Spain,2024,330,yes
+Spain,2025,349,yes
+Norway,2024,410,no
+Norway,2025,354,no

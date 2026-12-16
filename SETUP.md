@@ -1,5 +1,7 @@
 # Setup: connecting the labs to Claude
 
+For runnable versions of all six scenarios, with demo data and live-tested commands, see [`samples/README.md`](samples/README.md).
+
 The interactive app (`index.html`) needs nothing: open it in a browser.
 The code in `scenarios/*/code/` is teaching code. It uses the real SDK APIs, but the
 business backends (CRM, orders, payments, ticket API, invoice store) are stubs you replace.

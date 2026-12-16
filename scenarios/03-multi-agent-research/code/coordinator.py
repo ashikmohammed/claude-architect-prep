@@ -1,3 +1,22 @@
+"""Research coordinator. Exam domains D1, D2, D5.
+
+Subagents do not share this conversation. Each delegation prompt carries
+the question, the sub-area, what is already known, and the time window (D1).
+
+Independent sub-areas go out together: several Agent calls in one response.
+One-at-a-time is the trap when the sub-areas do not depend on each other (D1).
+
+Each subagent gets only the tools its role needs (D2). The web agent does
+not read the corpus. The document agent does not search the web.
+
+A report that misses a whole area is a bad split here, caught by the
+coverage check. Tuning the subagent prompts cannot add a sub-area this
+coordinator never assigned (D1).
+
+A failed search stays in the report as a gap, with what was found. An empty
+result or an aborted run hides the hole (D5). Conflicting figures are both
+kept, each with source and date. Do not average them (D5).
+"""
 from claude_agent_sdk import AgentDefinition, ClaudeAgentOptions, ClaudeSDKClient
 from prompts import SEARCH_PROMPT, ANALYST_PROMPT, DATA_PROMPT
 

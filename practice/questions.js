@@ -158,7 +158,7 @@ window.PS = [
 ['3.2','You want a variant of the team’s /review skill with stricter rules for your own use, without affecting teammates. What do you do?',[
  ['Create it in ~/.claude/skills/ under a different name.','Personal, and does not shadow the team version.'],
  ['Edit .claude/skills/review/SKILL.md in the repo.','Changes it for everyone.'],
- ['Create ~/.claude/skills/review with the same name.','A same-named personal skill can cause confusion about which runs.'],
+ ['Create ~/.claude/skills/review with the same name.','A personal skill takes priority over a project skill with the same name, so it would hide the team’s /review for you. Use a different name.'],
  ['Add your rules to the project CLAUDE.md.','Applies to the whole team.']]],
 ['3.4','A multi-phase task starts with a long discovery phase that fills the context with file listings. How do you protect the main conversation?',[
  ['Run discovery in the Explore subagent and keep only its summary.','Verbose discovery stays out of the main context.'],

@@ -113,7 +113,7 @@ The backend is exposed through MCP: tools for actions, resources for catalogues 
 **Rule of thumb:** Things to look up → resource. Things to do → tool.
 
 - **Resources** (for example the list of policy documents) give visibility without exploratory tool calls.
-- Tools are discovered when the client connects. A tool added to the server later appears after a reconnect.
+- Tools are discovered when the client connects. A tool added later appears after a reconnect, or straight away if the server sends a list_changed notification.
 - Tools from every configured server are available at the same time.
 
 ## Keeping facts straight in long conversations (5.1)

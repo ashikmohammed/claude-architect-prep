@@ -82,7 +82,7 @@ The Message Batches API halves the cost but can take up to 24 hours, with no lat
 **Rule of thumb:** Someone waiting for the result → not a batch.
 
 - **Batch:** nightly test generation, weekly audits, overnight reports. **Synchronous:** blocking pre-merge checks.
-- Correlate results with `custom_id` (for example the file path), never by order.
+- Correlate results with `custom_id` (an id you map to each file; only letters, digits, - and _, up to 64 characters), never by order.
 - SLA arithmetic: 30h promised − 24h maximum processing = 6h slack, so submit roughly every 4 hours.
 - Batches cannot run multi-turn tool calls inside one request.
 - Refine the prompt on a sample before batching at scale.

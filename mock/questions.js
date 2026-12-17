@@ -74,8 +74,8 @@ q:{
  ['Keep asking for different identifiers.','Wastes the customer’s time.'],
  ['Guess the most likely account.','Risks acting on the wrong account.'],
  ['End the conversation politely.','Leaves the issue unresolved.']]],
-['2.4','You add a new tool to the support MCP server while the agent is running, but the agent never uses it. Why?',[
- ['Tools are discovered when the client connects to the server; the agent must reconnect to see it.','Discovery happens at connection time.'],
+['2.4','You add a new tool to the support MCP server while the agent is running. The server does not send list_changed notifications, and the agent never uses the new tool. Why?',[
+ ['Tools are discovered when the client connects to the server; without a list_changed notification the agent must reconnect to see it.','Discovery happens at connection time. A server that sends notifications/tools/list_changed lets the client refresh its tool list without reconnecting.'],
  ['MCP servers can only have four tools.','No such limit.'],
  ['New tools need a system prompt mention to be callable.','Discovery, not mention, makes it available.'],
  ['The tool needs to be added to .mcp.json separately.','The server, not the config, lists its tools.']]],
@@ -353,7 +353,7 @@ q:{
  ['Tighten the JSON schema.','The schema cannot know the diff.'],
  ['Drop the whole review.','Throws away good findings.']]],
 ['4.5','A nightly job generates tests for 300 changed files. Results are needed by morning. Which API approach and correlation method fit?',[
- ['The Message Batches API, with each file’s path as the custom_id.','Latency-tolerant, half the cost, results matched by id.'],
+ ['The Message Batches API, with a custom_id per file (for example a short id mapped to the file path).','Latency-tolerant, half the cost, results matched by id. custom_id allows only letters, digits, - and _ (up to 64 characters), so a raw path like src/app.ts cannot be used directly.'],
  ['Synchronous calls, matched by response order.','Costs more; order is not a reliable key.'],
  ['Batches, matched by result order.','Use custom_id, not order.'],
  ['One request containing all 300 files.','Attention and size problems.']]],

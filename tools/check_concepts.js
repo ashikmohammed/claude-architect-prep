@@ -1,6 +1,6 @@
 // Every practice and mock question must map to exactly one concept card in its scenario.
 global.window = {}; global.document = { addEventListener() {} };
-require('../practice/questions.js'); require('../practice/more.js'); require('../mock/questions.js'); require('../mock/final.js'); require('../concepts/cards.js');
+require('../practice/questions.js'); require('../practice/more.js'); require('../practice/v12.js'); require('../mock/questions.js'); require('../mock/final.js'); require('../concepts/cards.js');
 const C = window.Concepts.cards, bad = [];
 const check = (n, ts, where) => {
   const hits = (C[n] || []).filter(c => c.ts.includes(ts));

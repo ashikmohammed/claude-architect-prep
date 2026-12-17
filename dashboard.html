@@ -222,6 +222,7 @@ footer{color:var(--mute);font-size:14px}
 <script src="fundamentals/questions.js"></script>
 <script src="practice/questions.js"></script>
 <script src="practice/more.js"></script>
+<script src="practice/v12.js"></script>
 <script src="mock/questions.js"></script>
 <script src="mock/final.js"></script>
 <script src="concepts/cards.js"></script>
@@ -299,9 +300,9 @@ function render(){
   <div class="meta">${verdict(x.p)}<span>${x.n?`${x.c} of ${x.n} correct`:''}</span><span>${srcs}</span></div></div>`}).join('');
 
  /* ---- scenario × source heatmap ---- */
- const inCol=(rs,col)=>col==='psAB'?/^ps[AB]$/.test(rs):col==='psCD'?/^ps[CD]$/.test(rs):rs===col;
+ const inCol=(rs,col)=>col==='psAB'?/^ps[AB]$/.test(rs):col==='psCD'?/^ps[CDE]$/.test(rs):rs===col;
  const firstOpen=(n,letters)=>{const s=SETS.find(x=>x.n===n&&letters.includes(x.set)&&Object.keys(store[x.key]||{}).length<x.qs.length);return s?s.set:letters[0]};
- const cols=[['lab','Lab',n=>`index.html#s${n}`],['psAB','Sets A–B',n=>`practice.html#${n}${firstOpen(n,'AB')}`],['psCD','Sets C–D',n=>`practice.html#${n}${firstOpen(n,'CD')}`],['mock','Mock',()=>'mock.html'],['final','Final',()=>'mock.html']];
+ const cols=[['lab','Lab',n=>`index.html#s${n}`],['psAB','Sets A–B',n=>`practice.html#${n}${firstOpen(n,'AB')}`],['psCD','Sets C–E',n=>`practice.html#${n}${firstOpen(n,'CDE')}`],['mock','Mock',()=>'mock.html'],['final','Final',()=>'mock.html']];
  const fill=p=>`color-mix(in srgb,var(--ok) ${Math.round(8+p*.42)}%,var(--card))`;
  $('heat').innerHTML=`<table><thead><tr><th>Scenario</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${[1,2,3,4,5,6].map(n=>`<tr><th class="sc" scope="row"><b>${n}</b><span>${esc(NAMES[n])}</span></th>${cols.map(([src,lbl,href])=>{const t=tally(R.filter(r=>r.n===n&&inCol(r.src,src)));
    return t.n?`<td class="cell"><a href="${href(n)}" style="background:${fill(t.p)}" title="Scenario ${n}, ${lbl}: ${t.c} of ${t.n} correct"><span class="p">${t.p}%</span><small>${t.c}/${t.n}</small></a></td>`:`<td class="cell empty"><a href="${href(n)}" title="Scenario ${n}, ${lbl}: not started"><span class="p">–</span><small>start</small></a></td>`}).join('')}</tr>`).join('')}</tbody></table>`;

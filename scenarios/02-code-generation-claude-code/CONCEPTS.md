@@ -18,6 +18,8 @@ Instructions load from several levels; where you put a rule decides who gets it.
 - **@import** keeps files modular: each package imports only the standards it needs.
 - Split a huge CLAUDE.md into topic files in **.claude/rules/**.
 - **/memory** shows which memory files are loaded, which is how you diagnose "works on my machine".
+- **Pick the mechanism by the kind of requirement** (guide v1.2): a **preference** goes in CLAUDE.md; a **prohibition** goes in a settings permission rule (deny); an **action that must run every time** goes in a hook. Permission rules and hooks are enforced configuration; CLAUDE.md is guidance.
+- Deny rules are checked before allow rules, so a personal allow cannot override a team deny.
 
 ## Slash commands and skills (3.2)
 
@@ -117,6 +119,20 @@ When prose instructions give inconsistent results, show concrete examples or tes
   "hooks": [{"type": "command",
     "command": "jq -r .tool_input.file_path | xargs npx prettier --write"}]}]}}
 ```
+
+## Sliding windows and tool definitions (5.1)
+
+Context holds more than the conversation: tool definitions use it on every request, and a sliding window keeps history bounded only if key facts live outside it.
+
+| Tempting | Architect |
+|---|---|
+| Make the window bigger, or keep every MCP server connected. | A bounded window plus pinned facts, and only the tools the task needs. |
+
+**Rule of thumb:** Context = system prompt + tool definitions + history + results. Trim all four.
+
+- A **sliding window** keeps the last N turns (or retrieved results) verbatim and drops older ones, so context stays bounded.
+- Facts that must survive (ids, amounts, decisions) go in a pinned block outside the window, sent every request.
+- **Tool definitions** (names, descriptions, schemas) take up context. Many connected MCP servers leave less room for the work; disable the ones a task doesn’t need, for example in `/mcp`.
 
 ## Context in long Claude Code sessions (5.4)
 

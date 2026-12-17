@@ -18,6 +18,9 @@ CI runs Claude Code non-interactively with machine-readable output, and gives it
 - Re-runs: pass the earlier findings and report only new or still-open issues.
 - Test generation: include the existing tests, to avoid duplicates.
 - Review with an **independent** session, not the one that wrote the code.
+- Bound unattended runs: `--max-turns` caps agentic turns and `--max-budget-usd` stops the run once estimated spend reaches the cap (print mode; leave headroom).
+- `--append-system-prompt` adds to the default system prompt; `--system-prompt` replaces all of it.
+- **REVIEW.md** at the repo root holds review-only instructions (what to flag, severity, what to skip). CLAUDE.md is read for every task. Reviews read REVIEW.md from the base branch, not from the PR.
 
 ```bash
 claude -p "$(cat .github/review-prompt.md)" \

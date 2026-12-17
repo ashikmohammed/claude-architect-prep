@@ -99,8 +99,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
   <nav class="parts" aria-label="Pages">
    <a href="fundamentals.html">Fundamentals</a><a href="index.html">Scenario Lab</a><a href="practice.html" aria-current="page">Practice sets</a><a href="mock.html">Mock exam</a><a href="dashboard.html">Progress</a>
   </nav>
-  <h1>Practice sets: four per scenario</h1>
-  <p class="sub"><span id="subcount">192 questions in 24 sets of 8</span>. Sets A and B are the originals; <b style="color:var(--top)">Sets C and D are a separate, newer pair</b>, weighted toward D1, the largest exam domain. Each question maps to a task statement in Anthropic’s official exam guide, and some ask you to pick two answers, as the real exam does. Your answers are saved, so you can stop and come back.</p>
+  <h1>Practice sets</h1>
+  <p class="sub"><span id="subcount">208 questions in 26 sets of 8</span>. Sets A and B are the originals; <b style="color:var(--top)">Sets C and D are a separate, newer pair</b>, weighted toward D1, the largest exam domain. <b style="color:var(--top)">Set E</b> (Scenarios 2 and 5) covers topics added in version 1.2 of the exam guide. Each question maps to a task statement in Anthropic’s official exam guide, and some ask you to pick two answers, as the real exam does. Your answers are saved, so you can stop and come back.</p>
   <div class="grid" id="grid"></div>
   <div class="totals" id="totals"></div>
   <p class="note" data-save-state></p>
@@ -131,7 +131,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
  <div class="wrap">
   <h2>Where these questions come from</h2>
   <ul class="src">
-   <li><b>Anthropic, <i>Claude Certified Architect – Foundations Exam Guide</i>, v1.0 (July 2026).</b> Download it from the Anthropic Partner Academy certification page. Every question here is written against one of its task statements (shown on each question). The guide also has 12 official sample questions with explanations: do those too.</li>
+   <li><b>Anthropic, <i>Claude Certified Architect – Foundations Exam Guide</i>, v1.2 (December 2026).</b> Download it from the Anthropic Partner Academy certification page. Every question here is written against one of its task statements (shown on each question). The guide also has 12 official sample questions with explanations: do those too.</li>
    <li><b>Community question banks, used to check coverage.</b> Their recurring themes (hooks vs prompts, stop_reason, scoped tools, structured errors, case facts, fork vs resume, CLAUDE.md placement, -p with JSON output, nullable fields, batches) all appear here. None of their questions are copied. For extra practice: <a href="https://github.com/haytamAroui/Claude-Certified-Architect" rel="noopener">haytamAroui/Claude-Certified-Architect</a> (two mock exams), <a href="https://github.com/OlivierAlter/Claude-Certified-Architect-Foundations-Certification-Exam" rel="noopener">OlivierAlter practice exam</a>, <a href="https://open-exam-prep.com/practice/anthropic-cca-f" rel="noopener">open-exam-prep</a>. They are unofficial and some items have more than one defensible answer.</li>
   </ul>
   <p class="note">The guide names the subagent tool “Task”. Newer Agent SDK releases call it “Agent”; both mean the same thing here. Real exam content is confidential under the exam’s non-disclosure agreement, and nothing here comes from it.</p>
@@ -142,6 +142,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offs
 <script src="progress.js"></script>
 <script src="practice/questions.js"></script>
 <script src="practice/more.js"></script>
+<script src="practice/v12.js"></script>
 <script src="mock/questions.js"></script>
 <script src="concepts/cards.js"></script>
 <script>

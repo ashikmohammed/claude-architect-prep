@@ -47,7 +47,7 @@ window.FINAL = {q:{
   ['The full server stack trace.','Noise for the model, and it can leak internals.'],
   ['Only the HTTP status code.','Too little to decide between retrying, fixing input, or explaining.']],2],
  ['2.3','The support agent connects to an MCP server with 25 tools, including delete_order and bulk_export. It only needs lookup_order and process_refund. What is the right setup?',[
-  ['Allow only the tools it needs (for example mcp__orders__lookup_order and mcp__orders__process_refund) in the agent’s allowed tools.','Scoping tools in configuration removes the risk and improves selection.'],
+  ['Expose only the tools it needs: remove the others in configuration (for example disallowedTools for mcp__orders__delete_order and mcp__orders__bulk_export), and pre-approve lookup_order and process_refund.','Scoping tools in configuration removes the risk and improves selection. allowedTools alone only pre-approves; it does not hide the other tools.'],
   ['Tell the agent in the prompt never to use delete_order.','A prompt rule cannot guarantee a dangerous tool is never called.'],
   ['Keep all 25 tools so the agent can handle unexpected requests.','More tools means worse selection and more risk.'],
   ['Add a PostToolUse hook that logs delete_order calls.','Logging after the fact does not prevent the call.']]],
@@ -88,10 +88,10 @@ window.FINAL = {q:{
   ['Keep going and fix problems as they appear.','Risks rework across many files built on the wrong model.'],
   ['Ask Claude to pick a data model and continue.','A design decision like this deserves an explicit, reviewed plan.'],
   ['Start a new session and repeat the same request.','Loses context without changing the approach.']]],
- ['3.5','Claude’s first version of a form component is close but wrong in four small ways. What feedback gets it right fastest?',[
-  ['One message listing each difference with the expected result, for example exact spacing, labels and validation messages.','Specific, complete feedback lets Claude fix everything in one pass.'],
+ ['3.5','Claude’s first version of a form component is close but wrong in four small ways, and they interact: the spacing, labels and validation messages all depend on one layout change. What feedback gets it right fastest?',[
+  ['One message listing each difference with the expected result, for example exact spacing, labels and validation messages.','The fixes interact, so specific, complete feedback in one message lets Claude fix them together in one pass.'],
   ['“Not quite right, try again.”','Gives nothing to act on, so you get another guess.'],
-  ['Fix one issue per message and wait each time.','Slower; these small issues do not interact, so batch them.'],
+  ['Fix one issue per message and wait each time.','Sequential fixes suit independent issues. These interact, so fixing one at a time can undo another.'],
   ['Ask for three alternative versions and pick one.','More output to review, none aimed at your actual differences.']]],
  ['3.x','Every developer is asked to approve each npm test run. The team wants tests pre-approved but every other shell command still to ask. What should you do?',[
   ['Add an allow rule such as Bash(npm run test:*) to the project’s .claude/settings.json and commit it.','Shared permissions in settings, scoped to exactly the commands you trust.'],
@@ -215,7 +215,7 @@ window.FINAL = {q:{
 ],
 5:[
  ['3.6','A CI job runs Claude Code to review pull requests. It must read code and post findings, but never push commits. Which TWO measures fit?',[
-  ['Limit the run to the tools it needs with --allowedTools (read and search tools, plus specific commands).','Scope what the CI run may do in configuration.'],
+  ['Restrict the run’s tools in configuration (--tools, or --disallowedTools for git push), and pre-approve only what it needs with --allowedTools.','Scope what the CI run may do in configuration. --allowedTools only pre-approves; --tools and --disallowedTools remove tools.'],
   ['Give the job a token that can comment on PRs but cannot push.','Least privilege at the credential level backs up the tool limits.'],
   ['Add “do not push” to the review prompt.','A prompt instruction is not a control.'],
   ['Run with --dangerously-skip-permissions so it never stalls.','Removes the safety you are trying to add.']],2],

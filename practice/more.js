@@ -102,9 +102,9 @@ window.PS.push(
  ['Create one skill per issue number.','Unworkable and pointless.'],
  ['Ask Claude to remember the number from your last message.','Unreliable; arguments exist for this.']]],
 ['3.2','Which TWO frontmatter fields change how a skill runs?',[
- ['allowed-tools, which limits the tools the skill may use.','Scopes what the skill can do.'],
+ ['allowed-tools, which sets the tools the skill may use while it runs.','Scopes what the skill can do. In current Claude Code it pre-approves the listed tools; disallowed-tools blocks tools.'],
  ['context: fork, which runs the skill in its own context.','Keeps noisy work out of the main conversation.'],
- ['paths, which limits the skill to matching files.','paths belongs to .claude/rules files.'],
+ ['timeout, which stops the skill after a set time.','Not a skill frontmatter field.'],
  ['priority, which makes the skill run before others.','Not a skill field.']],2],
 ['3.3','React conventions should apply to .tsx files under both src/ and app/. How do you scope one rule file to both?',[
  ['List both globs in its paths frontmatter, for example src/**/*.tsx and app/**/*.tsx.','paths accepts several patterns.'],

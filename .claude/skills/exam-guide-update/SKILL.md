@@ -15,13 +15,14 @@ new guide from Anthropic's Skilljar academy. Don't use a copy from a third-party
 
 ## 1. Extract the new guide
 
-1. Run `pdftotext -layout <pdf> /tmp/guide-new.txt`. Read the version number, date and any
-   change log from the guide itself.
-2. Write the parts that matter to `exam-guide/v<X.Y>.md`: exam format (question count, time,
-   pass score), domains and weights, scenarios, and every task statement with its knowledge and
-   skills bullets. Copy them exactly. This file is the baseline for the next diff, so commit it.
-3. For the old version, use `exam-guide/v<old>.md` if it exists. Otherwise ask for the old PDF,
-   or reconstruct it from the task statements cited in the question banks and say that you did.
+1. Run `pdftotext -layout <pdf> /tmp/guide-new.txt`. Read the version number, date and change
+   log from the guide itself.
+2. Write `exam-guide/v<X.Y>.md` in the same shape as the current file in `exam-guide/`: format,
+   weights, scenarios and the task statement titles, copied exactly, plus a short summary of
+   what changed. **Only the outline goes in the repo.** The repo is public, so don't paste the
+   guide's knowledge and skills bullets or its sample questions into it.
+3. For the bullet-level diff, also extract the old PDF. Ask for it if you don't have it. The
+   project files may keep copies under `exam-guide/`.
 
 ## 2. Diff the guides
 

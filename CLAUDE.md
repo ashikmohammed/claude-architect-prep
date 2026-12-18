@@ -17,6 +17,8 @@ with `python3 -m http.server`. Progress is saved in localStorage (`progress.js`)
 - Anything the guide doesn't settle must match the current docs. Check the docs (docs.claude.com,
   code.claude.com) before you write or change an answer. Don't answer from memory.
 - Every task statement number (e.g. `3.6`) must exist in guide v1.2.
+- `.claude/rules/question-accuracy.md` holds the full accuracy checklist. It loads when you open a
+  question or card file.
 
 ## Layout
 

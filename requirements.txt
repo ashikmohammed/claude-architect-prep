@@ -1,0 +1,6 @@
+# Python packages for the labs (S1, S3, S4 MCP server, S6).
+# Checked 2026-12-12 against: claude-agent-sdk 0.2.193, anthropic 2.20.0, mcp 2.3.0, pydantic 2.14.4
+claude-agent-sdk>=0.2.190   # bundles the Claude Code CLI it drives
+anthropic>=2.19.0
+mcp>=2.3.0                  # S4 uses the 2.x MCPServer API
+pydantic>=2.14

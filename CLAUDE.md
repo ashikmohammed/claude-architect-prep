@@ -19,6 +19,8 @@ with `python3 -m http.server`. Progress is saved in localStorage (`progress.js`)
 - Every task statement number (e.g. `3.6`) must exist in guide v1.2.
 - `.claude/rules/question-accuracy.md` holds the full accuracy checklist. It loads when you open a
   question or card file.
+- When a new exam guide comes out, run `/exam-guide-update <path-to-pdf>`
+  (`.claude/skills/exam-guide-update/`).
 
 ## Layout
 
